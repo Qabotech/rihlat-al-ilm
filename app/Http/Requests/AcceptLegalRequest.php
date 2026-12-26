@@ -22,6 +22,8 @@ class AcceptLegalRequest extends FormRequest
         return [
             'documents' => ['required', 'array', 'min:1'],
             'documents.*' => ['string', 'in:terms,privacy,guardian_consent'],
+            // true = accept the scheduled (upcoming) versions early, from the banner.
+            'upcoming' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -36,7 +38,9 @@ class AcceptLegalRequest extends FormRequest
                     $v->errors()->add('documents', __('validation.in', ['attribute' => __('validation.attributes.documents')]));
                 }
             }
-            $outstanding = array_keys(app(LegalService::class)->outstandingFor($this->user()));
+            $outstanding = $this->boolean('upcoming')
+                ? array_keys(app(LegalService::class)->upcomingFor($this->user()))
+                : array_keys(app(LegalService::class)->outstandingFor($this->user()));
             foreach ($outstanding as $slug) {
                 if (! in_array($slug, $submitted, true)) {
                     $key = $slug === 'guardian_consent' ? 'guardian_consent' : $slug.'_accepted';

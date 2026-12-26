@@ -1,0 +1,156 @@
+{
+  "brand": {
+    "name": "رحلة العلم",
+    "tagline": "تابع رحلة طفلك خطوة بخطوة"
+  },
+  "common": {
+    "loading": "جارٍ التحميل…",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "back": "رجوع",
+    "retry": "حاول مرة أخرى",
+    "logout": "تسجيل الخروج",
+    "language": "اللغة",
+    "switchTo": "English",
+    "level": "المستوى {n}",
+    "required": "مطلوب",
+    "yes": "نعم",
+    "no": "لا",
+    "none": "—",
+    "errorGeneric": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+    "errorNetwork": "لا يوجد اتصال. تحقّق من الإنترنت وحاول مرة أخرى."
+  },
+  "nav": {
+    "dashboard": "الرئيسية",
+    "courses": "الدورات",
+    "books": "الكتب",
+    "certificates": "الشهادات",
+    "payments": "المدفوعات",
+    "profile": "الملف الشخصي",
+    "menu": "القائمة"
+  },
+  "auth": {
+    "loginTitle": "مرحبًا بعودتك",
+    "loginSubtitle": "سجّل الدخول لمتابعة تقدّم طفلك",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "passwordConfirm": "تأكيد كلمة المرور",
+    "login": "تسجيل الدخول",
+    "noAccount": "جديد في الأكاديمية؟",
+    "createAccount": "أنشئ حساب ولي أمر",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "registerTitle": "إنشاء حساب ولي أمر",
+    "registerSubtitle": "لأولياء الأمور والأوصياء القانونيين بعمر 18 عامًا فأكثر",
+    "yourName": "اسمك الكامل",
+    "phone": "رقم الهاتف (اختياري)",
+    "childName": "اسم الطفل",
+    "childDob": "تاريخ ميلاد الطفل",
+    "course": "الدورة (اختياري)",
+    "chooseCourse": "اختر دورة",
+    "preferredLanguage": "اللغة المفضلة",
+    "register": "إنشاء الحساب",
+    "staffHint": "يسجّل المعلمون والمديرون الدخول من هنا أيضًا."
+  },
+  "legal": {
+    "terms": "شروط الاستخدام",
+    "privacy": "سياسة الخصوصية",
+    "termsAndPrivacy": "الشروط والخصوصية",
+    "guardianConsent": "موافقة ولي الأمر / الوصي",
+    "agreeTermsPrivacy": "قرأت {terms} و{privacy} وأوافق عليهما",
+    "agreeTerms": "قرأت {terms} وأوافق عليها",
+    "agreePrivacy": "قرأت {privacy} وأوافق عليها",
+    "guardianConsentText": "أؤكد أنني ولي الأمر أو الوصي القانوني للطفل المذكور في هذا الحساب، وأوافق على معالجة بياناته لغرض متابعة تقدّمه في الدورة.",
+    "acceptTitle": "يُرجى مراجعة وثائقنا المحدّثة",
+    "acceptIntro": "قبل المتابعة، يُرجى قراءة الإصدارات الحالية أدناه والموافقة عليها.",
+    "whatChanged": "ما الذي تغيّر",
+    "version": "الإصدار {v}",
+    "previouslyAccepted": "سبق أن وافقت على الإصدار {v}.",
+    "neverAccepted": "لم توافق على هذه الوثيقة بعد.",
+    "readFull": "اقرأ الوثيقة كاملة",
+    "accept": "أوافق وأتابع",
+    "accepting": "جارٍ الحفظ…",
+    "acceptedOn": "تمت الموافقة في {date} — الإصدار {v}",
+    "notAccepted": "لم تتم الموافقة بعد",
+    "bannerUpdated": "تم تحديث شروطنا — يُرجى مراجعتها.",
+    "review": "مراجعة",
+    "notLegalAdvice": "وثائق مسودة — يجب أن يراجعها مستشار قانوني قبل الاستخدام الفعلي.",
+    "paymentsGoverned": "تخضع المدفوعات لشروط الاستخدام."
+  },
+  "pending": {
+    "title": "بانتظار التأكيد",
+    "body": "اشتراك طفلك بانتظار تأكيد الأكاديمية. ستحصل على الوصول الكامل فور تأكيد دفعتك.",
+    "expiredTitle": "انتهى الاشتراك",
+    "expiredBody": "انتهى اشتراك طفلك. يُرجى التواصل مع الأكاديمية للتجديد.",
+    "check": "تحقّق مرة أخرى",
+    "contact": "لديك أسئلة؟ تواصل مع معلم طفلك أو مع الأكاديمية."
+  },
+  "dashboard": {
+    "hello": "السلام عليكم، {name}",
+    "childProgress": "رحلة {child}",
+    "levelTrack": "مسار المستويات",
+    "completed": "مكتمل",
+    "current": "الحالي",
+    "upcoming": "القادم",
+    "currentLevel": "المستوى الحالي",
+    "sessionsAttended": "الحصص المحضورة",
+    "perCourse": "حسب الدورة",
+    "recentSessions": "الحصص",
+    "noSessions": "لم تُسجّل أي حصص بعد.",
+    "session": "الحصة {n}",
+    "subscription": "الاشتراك",
+    "expiresOn": "صالح حتى {date}",
+    "startedOn": "بدأ في {date}",
+    "teacher": "المعلم",
+    "noCourse": "لم يُسجَّل طفلك في دورة بعد."
+  },
+  "status": {
+    "active": "فعّال",
+    "pending": "قيد الانتظار",
+    "expired": "منتهٍ",
+    "inactive": "غير فعّال"
+  },
+  "courses": {
+    "title": "الدورات",
+    "enrolled": "مسجّل",
+    "levels": "{n} مستويات",
+    "empty": "لا توجد دورات متاحة حاليًا."
+  },
+  "books": {
+    "title": "الكتب",
+    "requiredTitle": "مطلوبة لدورتك",
+    "libraryTitle": "المكتبة المتاحة",
+    "by": "تأليف {author}",
+    "emptyRequired": "لا توجد كتب مطلوبة في مستواك الحالي.",
+    "emptyLibrary": "المكتبة فارغة حاليًا."
+  },
+  "certificates": {
+    "title": "الشهادات",
+    "empty": "لا توجد شهادات بعد — واصل التقدّم!",
+    "download": "تنزيل PDF",
+    "issuedOn": "صدرت في {date}",
+    "number": "رقم {n}"
+  },
+  "payments": {
+    "title": "المدفوعات",
+    "total": "إجمالي المدفوع",
+    "confirmed": "مؤكَّدة",
+    "awaiting": "بانتظار التأكيد",
+    "empty": "لم تُسجّل أي مدفوعات بعد.",
+    "paidOn": "دُفعت في {date}"
+  },
+  "profile": {
+    "title": "الملف الشخصي",
+    "account": "الحساب",
+    "child": "الطفل",
+    "legal": "الوثائق القانونية",
+    "languageHint": "يُحفظ اختيارك على هذا الجهاز وفي حسابك."
+  },
+  "footer": {
+    "rights": "© {year} رحلة العلم"
+  },
+  "errors": {
+    "notFound": "الصفحة غير موجودة",
+    "goHome": "العودة إلى الرئيسية"
+  }
+}

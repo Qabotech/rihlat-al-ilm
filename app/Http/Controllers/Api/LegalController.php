@@ -65,6 +65,7 @@ class LegalController extends Controller
         return response()->json([
             'outstanding' => $this->legal->outstandingFor($user),
             'current' => $this->legal->currentVersions(),
+            'upcoming' => $this->legal->upcomingFor($user),
             'required' => $this->legal->requiredSlugsFor($user),
         ]);
     }
@@ -72,12 +73,13 @@ class LegalController extends Controller
     public function accept(AcceptLegalRequest $request): JsonResponse
     {
         $user = $request->user();
-        $records = $this->legal->recordAcceptance($user, $request->validated('documents'), $request);
+        $records = $this->legal->recordAcceptance($user, $request->validated('documents'), $request, $request->boolean('upcoming'));
 
         return response()->json([
             'message' => __('messages.terms_accepted'),
             'recorded' => $records->map(fn ($a) => ['slug' => $a->document_slug, 'version' => $a->document_version]),
             'outstanding' => $this->legal->outstandingFor($user),
+            'upcoming' => $this->legal->upcomingFor($user),
         ]);
     }
 

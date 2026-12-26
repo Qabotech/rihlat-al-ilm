@@ -94,6 +94,27 @@ class AppFlowTest extends TestCase
             ->assertStatus(422);
     }
 
+    public function test_scheduled_version_shows_banner_without_blocking_and_can_be_accepted_early(): void
+    {
+        foreach (['en', 'ar'] as $locale) {
+            \App\Models\LegalDocument::create([
+                'slug' => 'privacy', 'version' => 'next', 'locale' => $locale, 'title' => 'Privacy Policy',
+                'published_at' => now()->addMonth(), 'body_path_or_text' => '# Next privacy policy',
+            ]);
+        }
+        $this->as('parent.ar@rihlat-al-ilm.com');
+
+        $this->getJson('/api/student/dashboard')->assertOk();                  // not blocked
+        $this->getJson('/api/me')->assertJsonPath('legal.upcoming.privacy.version', 'next');
+
+        $this->postJson('/api/legal/accept', ['documents' => ['privacy'], 'upcoming' => true])->assertOk()
+            ->assertJsonPath('upcoming', []);
+
+        // Once it takes effect the user is already covered.
+        $this->travel(32)->days();
+        $this->getJson('/api/student/dashboard')->assertOk();
+    }
+
     public function test_acceptances_are_append_only(): void
     {
         $row = LegalAcceptance::first();

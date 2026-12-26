@@ -136,6 +136,7 @@ class AuthController extends Controller
             'user' => new UserResource($user),
             'legal' => [
                 'outstanding' => $this->legal->outstandingFor($user),
+                'upcoming' => $this->legal->upcomingFor($user),
                 'current' => $this->legal->currentVersions(),
                 'accepted' => $acceptances->map(fn (LegalAcceptance $a) => [
                     'slug' => $a->document_slug,

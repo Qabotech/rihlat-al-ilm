@@ -62,15 +62,27 @@ class LegalService
             ->keyBy('document_slug');
     }
 
+    /** Versions each slug has ever been accepted at, by this user. */
+    private function acceptedVersions(User $user): Collection
+    {
+        return LegalAcceptance::query()
+            ->where('user_id', $user->id)
+            ->get(['document_slug', 'document_version'])
+            ->groupBy('document_slug')
+            ->map(fn ($rows) => $rows->pluck('document_version')->unique()->values());
+    }
+
     /**
-     * Slugs the user must (re-)accept: never accepted, or the latest accepted
-     * version differs from the current published version.
+     * Slugs the user must (re-)accept before using the app: the CURRENT
+     * version has never been accepted. (Accepting an upcoming version early
+     * counts once it becomes current.)
      *
      * @return array<string, array{current: string, accepted: ?string}>
      */
     public function outstandingFor(User $user): array
     {
         $current = $this->currentVersions();
+        $accepted = $this->acceptedVersions($user);
         $latest = $this->latestAcceptances($user);
         $out = [];
 
@@ -78,13 +90,43 @@ class LegalService
             if (! isset($current[$slug])) {
                 continue; // nothing published yet
             }
-            $accepted = $latest->get($slug)?->document_version;
-            if ($accepted !== $current[$slug]) {
-                $out[$slug] = ['current' => $current[$slug], 'accepted' => $accepted];
+            if (! ($accepted->get($slug)?->contains($current[$slug]) ?? false)) {
+                $out[$slug] = ['current' => $current[$slug], 'accepted' => $latest->get($slug)?->document_version];
             }
         }
 
         return $out;
+    }
+
+    /** Next scheduled version per slug (published_at in the future), if any. */
+    public function upcomingVersions(): array
+    {
+        $out = [];
+        foreach (LegalDocument::SLUGS as $slug) {
+            $doc = LegalDocument::where('slug', $slug)->where('locale', 'en')
+                ->where('published_at', '>', now())->orderBy('published_at')->first();
+            if ($doc) {
+                $out[$slug] = ['version' => $doc->version, 'effective_at' => $doc->published_at->toIso8601String()];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Scheduled versions this user has not accepted yet. Drives the
+     * NON-blocking "Our Terms have been updated" banner.
+     */
+    public function upcomingFor(User $user): array
+    {
+        $accepted = $this->acceptedVersions($user);
+
+        return array_filter(
+            $this->upcomingVersions(),
+            fn ($v, $slug) => in_array($slug, $this->requiredSlugsFor($user), true)
+                && ! ($accepted->get($slug)?->contains($v['version']) ?? false),
+            ARRAY_FILTER_USE_BOTH
+        );
     }
 
     public function isUpToDate(User $user): bool
@@ -93,13 +135,16 @@ class LegalService
     }
 
     /**
-     * Record acceptance of the CURRENT version of each slug. Insert-only.
+     * Record acceptance of the CURRENT (or, with \$upcoming, the scheduled)
+     * version of each slug. Insert-only.
      *
      * @param  string[]  $slugs
      */
-    public function recordAcceptance(User $user, array $slugs, Request $request): Collection
+    public function recordAcceptance(User $user, array $slugs, Request $request, bool $upcoming = false): Collection
     {
-        $current = $this->currentVersions();
+        $current = $upcoming
+            ? array_map(fn ($v) => $v['version'], $this->upcomingVersions())
+            : $this->currentVersions();
 
         return DB::transaction(fn () => collect($slugs)
             ->filter(fn ($slug) => isset($current[$slug]))

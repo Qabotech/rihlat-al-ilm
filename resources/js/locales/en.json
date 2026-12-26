@@ -1,0 +1,156 @@
+{
+  "brand": {
+    "name": "Rihlat Al-Ilm",
+    "tagline": "Follow your child's journey, step by step"
+  },
+  "common": {
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "retry": "Try again",
+    "logout": "Sign out",
+    "language": "Language",
+    "switchTo": "العربية",
+    "level": "Level {n}",
+    "required": "Required",
+    "yes": "Yes",
+    "no": "No",
+    "none": "—",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorNetwork": "No connection. Check your internet and try again."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "courses": "Courses",
+    "books": "Books",
+    "certificates": "Certificates",
+    "payments": "Payments",
+    "profile": "Profile",
+    "menu": "Menu"
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to follow your child's progress",
+    "email": "Email",
+    "password": "Password",
+    "passwordConfirm": "Confirm password",
+    "login": "Sign in",
+    "noAccount": "New to the academy?",
+    "createAccount": "Create a parent account",
+    "haveAccount": "Already have an account?",
+    "registerTitle": "Create a parent account",
+    "registerSubtitle": "For parents and legal guardians aged 18 or over",
+    "yourName": "Your full name",
+    "phone": "Phone (optional)",
+    "childName": "Child's name",
+    "childDob": "Child's date of birth",
+    "course": "Course (optional)",
+    "chooseCourse": "Choose a course",
+    "preferredLanguage": "Preferred language",
+    "register": "Create account",
+    "staffHint": "Teachers and administrators sign in here too."
+  },
+  "legal": {
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "termsAndPrivacy": "Terms & Privacy",
+    "guardianConsent": "Parent / guardian consent",
+    "agreeTermsPrivacy": "I have read and agree to the {terms} and {privacy}",
+    "agreeTerms": "I have read and agree to the {terms}",
+    "agreePrivacy": "I have read and agree to the {privacy}",
+    "guardianConsentText": "I confirm I am the parent or legal guardian of the child named in this account and I consent to their data being processed for the purpose of tracking their course progress.",
+    "acceptTitle": "Please review our updated documents",
+    "acceptIntro": "Before you continue, please read and accept the current versions below.",
+    "whatChanged": "What changed",
+    "version": "Version {v}",
+    "previouslyAccepted": "You previously accepted version {v}.",
+    "neverAccepted": "You have not accepted this document yet.",
+    "readFull": "Read the full document",
+    "accept": "Accept and continue",
+    "accepting": "Saving…",
+    "acceptedOn": "Accepted on {date} — version {v}",
+    "notAccepted": "Not accepted yet",
+    "bannerUpdated": "Our Terms have been updated — please review.",
+    "review": "Review",
+    "notLegalAdvice": "Draft documents — to be reviewed by legal counsel before production use.",
+    "paymentsGoverned": "Payments are governed by the Terms of Service."
+  },
+  "pending": {
+    "title": "Awaiting confirmation",
+    "body": "Your child's subscription is awaiting confirmation by the academy. You will get full access as soon as your payment is confirmed.",
+    "expiredTitle": "Subscription expired",
+    "expiredBody": "Your child's subscription has expired. Please contact the academy to renew.",
+    "check": "Check again",
+    "contact": "Questions? Contact your child's teacher or the academy."
+  },
+  "dashboard": {
+    "hello": "Assalamu alaikum, {name}",
+    "childProgress": "{child}'s journey",
+    "levelTrack": "Level track",
+    "completed": "Completed",
+    "current": "Current",
+    "upcoming": "Upcoming",
+    "currentLevel": "Current level",
+    "sessionsAttended": "Sessions attended",
+    "perCourse": "Per course",
+    "recentSessions": "Sessions",
+    "noSessions": "No sessions recorded yet.",
+    "session": "Session {n}",
+    "subscription": "Subscription",
+    "expiresOn": "Valid until {date}",
+    "startedOn": "Started {date}",
+    "teacher": "Teacher",
+    "noCourse": "Your child has not been enrolled in a course yet."
+  },
+  "status": {
+    "active": "Active",
+    "pending": "Pending",
+    "expired": "Expired",
+    "inactive": "Inactive"
+  },
+  "courses": {
+    "title": "Courses",
+    "enrolled": "Enrolled",
+    "levels": "{n} levels",
+    "empty": "No courses are available right now."
+  },
+  "books": {
+    "title": "Books",
+    "requiredTitle": "Required for your course",
+    "libraryTitle": "Available library",
+    "by": "by {author}",
+    "emptyRequired": "No required books at your current level.",
+    "emptyLibrary": "The library is empty for now."
+  },
+  "certificates": {
+    "title": "Certificates",
+    "empty": "No certificates yet — keep going!",
+    "download": "Download PDF",
+    "issuedOn": "Issued {date}",
+    "number": "No. {n}"
+  },
+  "payments": {
+    "title": "Payments",
+    "total": "Total paid",
+    "confirmed": "Confirmed",
+    "awaiting": "Awaiting confirmation",
+    "empty": "No payments recorded yet.",
+    "paidOn": "Paid {date}"
+  },
+  "profile": {
+    "title": "Profile",
+    "account": "Account",
+    "child": "Child",
+    "legal": "Legal documents",
+    "languageHint": "Your choice is saved on this device and on your account."
+  },
+  "footer": {
+    "rights": "© {year} Rihlat Al-Ilm"
+  },
+  "errors": {
+    "notFound": "Page not found",
+    "goHome": "Go to home"
+  }
+}
