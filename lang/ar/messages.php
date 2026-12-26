@@ -23,4 +23,5 @@ return [
     'catalogue_book_added' => 'أُضيف «:title» إلى كتبك.',
     'level_out_of_range' => 'اختر مستوى من 1 إلى :max.',
     'min_sessions_not_met' => 'أُنجزت :done فقط من :needed حصص يحتاجها هذا المستوى.',
+    'password_changed' => 'تم تغيير كلمة المرور، وسُجّل الخروج من الأجهزة الأخرى.',
 ];

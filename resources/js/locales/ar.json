@@ -321,7 +321,14 @@
       "role": "الدور:",
       "languageHint": "بدّل لغة اللوحة بين العربية والإنجليزية من الزر في الأعلى. يُحفظ اختيارك في حسابك.",
       "teacherSub": "اشتراك المعلم",
-      "validUntil": "صالح حتى {date}"
+      "validUntil": "صالح حتى {date}",
+      "passwordTitle": "تغيير كلمة المرور",
+      "currentPassword": "كلمة المرور الحالية",
+      "newPassword": "كلمة المرور الجديدة",
+      "confirmPassword": "أعد كتابة كلمة المرور الجديدة",
+      "passwordHint": "8 أحرف على الأقل. سيُسجَّل خروجك من أجهزتك الأخرى.",
+      "showPasswords": "إظهار كلمات المرور",
+      "changePassword": "تغيير كلمة المرور"
     },
     "stats": {
       "wholeAcademy": "الأكاديمية كاملة",

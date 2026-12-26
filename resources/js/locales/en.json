@@ -321,7 +321,14 @@
       "role": "Role:",
       "languageHint": "Switch the panel between Arabic and English with the button at the top. Your choice is saved on your account.",
       "teacherSub": "Teacher subscription",
-      "validUntil": "Valid until {date}"
+      "validUntil": "Valid until {date}",
+      "passwordTitle": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat the new password",
+      "passwordHint": "At least 8 characters. Your other devices will be signed out.",
+      "showPasswords": "Show passwords",
+      "changePassword": "Change password"
     },
     "stats": {
       "wholeAcademy": "Whole academy",

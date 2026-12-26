@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\UpdateLocaleRequest;
@@ -17,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -114,6 +116,27 @@ class AuthController extends Controller
         \Carbon\Carbon::setLocale($user->locale);
 
         return response()->json(['message' => __('messages.locale_updated'), 'locale' => $user->effectiveLocale()]);
+    }
+
+    /**
+     * Change your own password. Every other sign-in (other browsers and app
+     * tokens) is signed out; this one stays signed in.
+     */
+    public function updatePassword(ChangePasswordRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->forceFill(['password' => $request->validated('password')])->save();
+
+        // A bearer-token sign-in keeps its own token; a cookie sign-in has none.
+        $current = $user->currentAccessToken();
+        $user->tokens()->when($current instanceof PersonalAccessToken, fn ($q) => $q->whereKeyNot($current->getKey()))->delete();
+        if ($request->hasSession()) {
+            DB::table(config('session.table', 'http_sessions'))->where('user_id', $user->id)
+                ->where('id', '!=', $request->session()->getId())->delete();
+            $request->session()->regenerate();
+        }
+
+        return response()->json(['message' => __('messages.password_changed')]);
     }
 
     // ---------------------------------------------------------------------

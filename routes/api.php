@@ -43,6 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('me', [AuthController::class, 'me']);
     Route::patch('me/locale', [AuthController::class, 'updateLocale']);
+    Route::put('me/password', [AuthController::class, 'updatePassword'])->middleware('throttle:6,1');
     Route::get('legal-status', [LegalController::class, 'status']);
     Route::post('legal/accept', [LegalController::class, 'accept']);
 

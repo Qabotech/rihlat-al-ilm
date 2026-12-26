@@ -646,4 +646,33 @@ class AppFlowTest extends TestCase
         $this->assertNotNull($quran['min_sessions']);
         $this->assertIsInt($quran['sessions_at_level']);
     }
+
+    public function test_teacher_changes_their_password_and_other_devices_are_signed_out(): void
+    {
+        $teacher = User::where('email', 'teacher@rihlat-al-ilm.com')->first();
+        $phone = $teacher->createToken('phone');
+        $tablet = $teacher->createToken('tablet');
+
+        // Signed in on the phone (bearer token).
+        $this->withToken($phone->plainTextToken)->putJson('/api/me/password', ['current_password' => 'wrong', 'password' => 'NewSecret123', 'password_confirmation' => 'NewSecret123'])
+            ->assertStatus(422)->assertJsonValidationErrors('current_password');
+        $this->withToken($phone->plainTextToken)->putJson('/api/me/password', ['current_password' => 'password', 'password' => 'short', 'password_confirmation' => 'short'])
+            ->assertStatus(422)->assertJsonValidationErrors('password');
+        $this->withToken($phone->plainTextToken)->putJson('/api/me/password', ['current_password' => 'password', 'password' => 'password', 'password_confirmation' => 'password'])
+            ->assertStatus(422)->assertJsonValidationErrors('password');
+        $this->withToken($phone->plainTextToken)->putJson('/api/me/password', ['current_password' => 'password', 'password' => 'NewSecret123', 'password_confirmation' => 'Different123'])
+            ->assertStatus(422)->assertJsonValidationErrors('password');
+
+        $this->withToken($phone->plainTextToken)->putJson('/api/me/password', ['current_password' => 'password', 'password' => 'NewSecret123', 'password_confirmation' => 'NewSecret123'])->assertOk();
+
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('NewSecret123', $teacher->fresh()->password));
+        $ids = $teacher->tokens()->pluck('id');
+        $this->assertTrue($ids->contains($phone->accessToken->id));    // this device stays signed in
+        $this->assertFalse($ids->contains($tablet->accessToken->id));  // others are signed out
+    }
+
+    public function test_changing_password_needs_to_be_signed_in(): void
+    {
+        $this->putJson('/api/me/password', ['current_password' => 'password', 'password' => 'NewSecret123', 'password_confirmation' => 'NewSecret123'])->assertUnauthorized();
+    }
 }
