@@ -12,7 +12,7 @@ own students. The academy admin sees and controls everything.
 |---|---|---|---|
 | `student` | parent / legal guardian acting for one child | **Arabic (RTL) + English** | only their own child |
 | `teacher` | course instructor | Arabic / English (own choice) | only students where `students.teacher_id = me` |
-| `admin` | academy super-admin | Arabic / English (own choice) | **everything**: all teachers, families, payments, certificates, the legal audit log; switches teacher subscriptions on and off |
+| `admin` | academy super-admin | Arabic / English (own choice) | **everything**: all teachers, families, payments, certificates, the legal audit log; **creates, edits and deletes teacher accounts** (with a one-time login-details card and password reset) and switches their subscriptions on and off |
 
 > In the original brief the instructor role was called "admin". It is now
 > **teacher**, and **admin** is a new super-admin role above it.

@@ -14,4 +14,5 @@ return [
     'locale_updated' => 'تم تحديث اللغة.',
     'certificate_missing' => 'ملف الشهادة غير متوفر.',
     'no_student_profile' => 'لا يوجد ملف طفل مرتبط بهذا الحساب.',
+    'teacher_deleted' => 'تم حذف حساب المعلم. أصبح طلابه غير مُسنَدين.',
 ];

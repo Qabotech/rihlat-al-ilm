@@ -290,4 +290,51 @@ class AppFlowTest extends TestCase
         $this->patchJson('/api/me/locale', ['locale' => 'en'])->assertOk()->assertJsonPath('locale', 'en');
         $this->assertSame('en', $user->fresh()->locale);
     }
+
+    public function test_admin_edits_a_teacher_account_and_resets_the_password(): void
+    {
+        $teacher = User::where('email', 'teacher@rihlat-al-ilm.com')->first();
+        $teacher->createToken('phone');
+        $this->as('admin@rihlat-al-ilm.com');
+
+        // Blank password keeps the old one.
+        $this->patchJson("/api/admin/teachers/{$teacher->id}", ['name' => 'Ustadh Yusuf Ali', 'email' => 'yusuf@example.com', 'locale' => 'en', 'password' => null])
+            ->assertOk()->assertJsonPath('teacher.name', 'Ustadh Yusuf Ali')->assertJsonPath('teacher.locale', 'en');
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('password', $teacher->fresh()->password));
+        $this->assertSame(1, $teacher->tokens()->count());
+
+        // A new password is stored hashed and signs the teacher out of every device.
+        $this->patchJson("/api/admin/teachers/{$teacher->id}", ['name' => 'Ustadh Yusuf Ali', 'email' => 'yusuf@example.com', 'locale' => 'en', 'password' => 'NewSecret123'])->assertOk();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('NewSecret123', $teacher->fresh()->password));
+        $this->assertSame(0, $teacher->tokens()->count());
+
+        // Email must stay unique.
+        $this->patchJson("/api/admin/teachers/{$teacher->id}", ['name' => 'X', 'email' => 'admin@rihlat-al-ilm.com', 'locale' => 'ar'])
+            ->assertStatus(422)->assertJsonValidationErrors('email');
+    }
+
+    public function test_admin_deletes_a_teacher_and_their_students_become_unassigned(): void
+    {
+        $teacher = User::where('email', 'teacher@rihlat-al-ilm.com')->first();
+        $studentIds = Student::where('teacher_id', $teacher->id)->pluck('id');
+        $this->assertNotEmpty($studentIds);
+        $this->as('admin@rihlat-al-ilm.com');
+
+        $this->deleteJson("/api/admin/teachers/{$teacher->id}")->assertOk()->assertJsonPath('unassigned_students', $studentIds->count());
+        $this->assertNull(User::find($teacher->id));
+        $this->assertSame($studentIds->count(), Student::whereIn('id', $studentIds)->whereNull('teacher_id')->count());
+
+        // Only teacher accounts can be deleted here.
+        $admin = User::where('email', 'admin@rihlat-al-ilm.com')->first();
+        $this->deleteJson("/api/admin/teachers/{$admin->id}")->assertNotFound();
+    }
+
+    public function test_teachers_cannot_manage_teacher_accounts(): void
+    {
+        $other = User::where('email', 'expired.teacher@rihlat-al-ilm.com')->first();
+        $this->as('teacher@rihlat-al-ilm.com');
+        $this->postJson('/api/admin/teachers', ['name' => 'X', 'email' => 'x@example.com', 'password' => 'password123', 'subscription_status' => 'active'])->assertForbidden();
+        $this->patchJson("/api/admin/teachers/{$other->id}", ['name' => 'X', 'email' => 'x@example.com', 'locale' => 'ar'])->assertForbidden();
+        $this->deleteJson("/api/admin/teachers/{$other->id}")->assertForbidden();
+    }
 }

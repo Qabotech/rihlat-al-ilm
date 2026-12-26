@@ -15,4 +15,5 @@ return [
     'locale_updated' => 'Language updated.',
     'certificate_missing' => 'The certificate file is not available.',
     'no_student_profile' => 'No child profile is linked to this account.',
+    'teacher_deleted' => 'Teacher account deleted. Their students are now unassigned.',
 ];

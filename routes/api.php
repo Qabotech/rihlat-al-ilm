@@ -90,6 +90,8 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('legal-acceptances', [OverviewController::class, 'acceptances']);
                 Route::get('teachers', [TeacherController::class, 'index']);
                 Route::post('teachers', [TeacherController::class, 'store']);
+                Route::patch('teachers/{teacher}', [TeacherController::class, 'update']);
+                Route::delete('teachers/{teacher}', [TeacherController::class, 'destroy']);
                 Route::patch('teachers/{teacher}/subscription', [TeacherController::class, 'updateSubscription']);
             });
     });
