@@ -38,7 +38,7 @@ export const useAuthStore = defineStore('auth', {
             this.student = data.student || null;
             this.teacher = data.teacher || null;
             // Students: the account's language wins (survives logout/login).
-            if (this.isStudent && data.user.locale) applyLocale(data.user.locale);
+            if (data.user.locale) applyLocale(data.user.locale);
         },
 
         async fetchMe() {
@@ -85,10 +85,10 @@ export const useAuthStore = defineStore('auth', {
             await this.fetchMe();
         },
 
-        /** Persist the parent's language on their account (staff stay English). */
+        /** Persist the language on the signed-in user's account (any role). */
         async saveLocale(locale) {
             applyLocale(locale);
-            if (this.isStudent) {
+            if (this.isAuthenticated) {
                 try {
                     await api.patch('/me/locale', { locale });
                     this.user.locale = locale;

@@ -14,9 +14,14 @@ class LookupController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         return response()->json([
-            'courses' => Course::with('levels:id,course_id,level_number,title_en')->orderBy('id')
-                ->get(['id', 'title_en', 'title_ar', 'level_max'])
-                ->map(fn ($c) => ['id' => $c->id, 'title' => $c->title_en, 'level_max' => $c->level_max, 'levels' => $c->levels]),
+            // Titles resolved for the viewer's language (Arabic or English).
+            'courses' => Course::with('levels')->orderBy('id')->get()
+                ->map(fn ($c) => [
+                    'id' => $c->id,
+                    'title' => $c->translated('title'),
+                    'level_max' => $c->level_max,
+                    'levels' => $c->levels->map(fn ($l) => ['id' => $l->id, 'level_number' => $l->level_number, 'title' => $l->translated('title')]),
+                ]),
             'teachers' => $request->user()->isAdmin()
                 ? User::where('role', User::ROLE_TEACHER)->orderBy('name')->get(['id', 'name'])
                 : [],

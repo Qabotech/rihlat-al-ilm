@@ -11,8 +11,8 @@ own students. The academy admin sees and controls everything.
 | Role | Who | UI language | Sees |
 |---|---|---|---|
 | `student` | parent / legal guardian acting for one child | **Arabic (RTL) + English** | only their own child |
-| `teacher` | course instructor | English only | only students where `students.teacher_id = me` |
-| `admin` | academy super-admin | English only | **everything**: all teachers, families, payments, certificates, the legal audit log; switches teacher subscriptions on and off |
+| `teacher` | course instructor | Arabic / English (own choice) | only students where `students.teacher_id = me` |
+| `admin` | academy super-admin | Arabic / English (own choice) | **everything**: all teachers, families, payments, certificates, the legal audit log; switches teacher subscriptions on and off |
 
 > In the original brief the instructor role was called "admin". It is now
 > **teacher**, and **admin** is a new super-admin role above it.
@@ -55,8 +55,8 @@ and locale handling.
 
 | Email | What it demonstrates |
 |---|---|
-| `admin@rihlat-al-ilm.com` | Super-admin: overview, teachers, all users, legal audit, and every teacher page across all students |
-| `teacher@rihlat-al-ilm.com` | Teacher with an **active** subscription, owns 4 students |
+| `admin@rihlat-al-ilm.com` | Super-admin: overview, teachers, all users, legal audit, and every teacher page across all students, panel in **English** |
+| `teacher@rihlat-al-ilm.com` | Teacher with an **active** subscription, owns 4 students, panel in **Arabic** |
 | `expired.teacher@rihlat-al-ilm.com` | Teacher with an **expired** subscription, sees the **locked** screen |
 | `parent.ar@rihlat-al-ilm.com` | Parent, **active**, **Arabic** (RTL), with sessions, a payment and a certificate PDF |
 | `parent.en@rihlat-al-ilm.com` | Parent, **pending** subscription, **English**, sees the pending screen (an unconfirmed payment is waiting) |
@@ -86,7 +86,6 @@ app/
     Admin/*                             teachers + subscriptions, overview, users, legal audit
   Http/Middleware/
     SetLocale.php                       per-request locale (users.locale; staff forced to EN)
-    ForceEnglish.php                    staff routes are English-only
     EnsureRole.php
     EnsureStudentSubscribed.php         403 subscription_pending / subscription_expired
     EnsureTeacherSubscribed.php         403 teacher_subscription_inactive (the brief's EnsureAdminSubscribed)
@@ -113,7 +112,7 @@ resources/js/
   lib/api.js                            axios + interceptor (401/403/409 routing)
   stores/auth.js                        Pinia
   router/index.js                       routes + guards
-  layouts/                              Auth, Plain, Student (bilingual), Staff (English)
+  layouts/                              Auth, Plain, Student, Staff (both bilingual)
   components/                           LanguageSwitcher, AppFooter, TermsBanner, LevelStepper, …
   pages/shared/                         Login, Register, AcceptTerms, LegalPage, NotFound
   pages/student/                        Dashboard, Courses, Books, Certificates, Payments, Profile, Pending
@@ -145,8 +144,8 @@ All rules are enforced **on the server**. The Vue guards only send the user to t
 
 ## 5. Localization
 
-* **Student side: fully bilingual.** Every visible string comes from `resources/js/locales/{ar,en}.json` (UI) or `lang/{ar,en}/*.php` (API messages, validation, certificate text). Course and book titles are stored in both languages (`title_en` / `title_ar`), and the API resolves `title` for the request locale.
-* **Staff side: English only.** Staff routes add the `locale.en` middleware, and the staff layout has no language switcher. Admin course and book forms are labelled in English but take both the EN and AR values.
+* **Every screen is bilingual, for all roles.** Every visible string comes from `resources/js/locales/{ar,en}.json` (UI) or `lang/{ar,en}/*.php` (API messages, validation, certificate text). Course and book titles are stored in both languages (`title_en` / `title_ar`), and the API resolves `title` for the request locale.
+* **Staff panel (teachers and admins).** It has the same AR ⇄ EN switch as the parent side. The choice is stored in `users.locale`, and `SetLocale` applies it to API messages, validation errors and dates. Staff UI text lives under the `staff.*` keys in the locale files. Course and book forms take both the EN and AR values whatever the panel language is. When the admin creates a teacher, they pick the teacher's starting language. In the demo data, `teacher@` starts in Arabic and `admin@` in English. The `/guide/teacher` help page is still English only.
 * **Choosing the language**: the switcher writes `localStorage["rihlat.locale"]` and, for a signed-in parent, `PATCH /api/me/locale`, which saves `users.locale`. After sign-in, the account's locale wins, so the choice survives logout and login on any device.
 * **Server locale**: `SetLocale` uses `users.locale` for parents, `en` for staff, and the `X-Locale` header (sent by the SPA) for guests. It also sets `Carbon::setLocale()` and returns a `Content-Language` header. Validation errors therefore come back in the user's language.
 * **Numerals**: Western (Latin) digits are used in both languages, via `Intl` with `ar-u-nu-latn`. To show Arabic-Indic digits instead, change `intlLocale()` in `resources/js/i18n.js`.
@@ -181,7 +180,7 @@ The whole app is one deployable unit. `npm run build` outputs to `public/build`,
 * Cookie mode: the link just works.
 * Token mode: intercept URLs matching `/api/.*/certificates/\d+/download` (Android `shouldOverrideUrlLoading`/`DownloadListener`; iOS `WKNavigationDelegate` / `WKDownload`). Fetch the file with the bearer header, then open the OS share or save sheet.
 
-**Language inside the WebView**: the AR/EN toggle works without a reload. It flips `<html dir>`, saves to localStorage, and updates `users.locale` on the server. On the next launch the saved value is applied before first paint, and after login the account's locale wins. Staff pages are always English and LTR. The shell does not need to set the device locale. Fonts are bundled, so Arabic renders offline.
+**Language inside the WebView**: the AR/EN toggle works without a reload. It flips `<html dir>`, saves to localStorage, and updates `users.locale` on the server. On the next launch the saved value is applied before first paint, and after login the account's locale wins. This applies to staff pages too (Arabic RTL or English LTR, per account). The shell does not need to set the device locale. Fonts are bundled, so Arabic renders offline.
 
 **Mobile constraints**: the layout is mobile-first, usable at 360px with no horizontal scroll in either direction (wide tables scroll inside their card), tap targets are at least 44px, the viewport meta tag is set, and the parent portal has a bottom tab bar on phones.
 

@@ -11,9 +11,10 @@ use Laravel\Sanctum\HasApiTokens;
 
 /**
  * A login account. Three roles:
- *  - student : parent/guardian acting for a child (bilingual UI)
- *  - teacher : instructor scoped to their own students (English UI)
- *  - admin   : super-admin with full visibility and control (English UI)
+ *  - student : parent/guardian acting for a child
+ *  - teacher : instructor scoped to their own students
+ *  - admin   : super-admin with full visibility and control
+ * Every role uses the bilingual (Arabic / English) UI; users.locale holds the choice.
  */
 class User extends Authenticatable
 {
@@ -54,16 +55,16 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN;
     }
 
-    /** Staff (teacher/admin) always use the English UI. */
+    /** Teacher or super-admin (the staff panel). */
     public function isStaff(): bool
     {
         return $this->isTeacher() || $this->isAdmin();
     }
 
-    /** Locale actually used for this user: staff are forced to English. */
+    /** Locale used for this user's UI, API messages and documents (all roles are bilingual). */
     public function effectiveLocale(): string
     {
-        return $this->isStaff() ? 'en' : (in_array($this->locale, self::LOCALES, true) ? $this->locale : 'ar');
+        return in_array($this->locale, self::LOCALES, true) ? $this->locale : 'ar';
     }
 
     // ---- Relations -----------------------------------------------------------

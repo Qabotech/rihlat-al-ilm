@@ -19,6 +19,7 @@ class StoreTeacherRequest extends FormRequest
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'password' => ['required', 'string', Password::min(8)],
             'phone' => ['nullable', 'string', 'max:32'],
+            'locale' => ['nullable', 'in:ar,en'],
             'subscription_status' => ['required', 'in:active,inactive,expired'],
             'subscription_expires_at' => ['nullable', 'date'],
         ];

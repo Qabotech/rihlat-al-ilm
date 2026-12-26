@@ -36,6 +36,6 @@ const dir = computed(() => (doc.value?.locale === 'ar' ? 'rtl' : 'ltr'));
             <span>{{ formatDate(doc.published_at) }}</span>
         </div>
         <div class="legal-prose" v-html="doc.html" />
-        <p class="mt-6 border-t pt-4 text-xs text-gray-400">{{ auth.isStaff ? 'Draft documents — to be reviewed by legal counsel before production use.' : t('legal.notLegalAdvice') }}</p>
+        <p class="mt-6 border-t pt-4 text-xs text-gray-400">{{ t('legal.notLegalAdvice') }}</p>
     </article>
 </template>

@@ -10,9 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Sets the Laravel + Carbon locale for every API request.
- *  - authenticated student : users.locale
- *  - teacher / admin       : always "en" (staff UI is English-only)
- *  - guest                 : X-Locale header (sent by the SPA) or Accept-Language
+ *  - authenticated user (any role) : users.locale
+ *  - guest                         : X-Locale header (sent by the SPA) or Accept-Language
  */
 class SetLocale
 {

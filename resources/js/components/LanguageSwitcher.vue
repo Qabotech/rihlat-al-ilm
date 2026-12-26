@@ -1,5 +1,5 @@
 <script setup>
-// AR ⇄ EN toggle. Saves to localStorage and (for signed-in parents) to users.locale.
+// AR ⇄ EN toggle. Saves to localStorage and, for any signed-in user, to users.locale.
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '../stores/auth';
 import Icon from './Icon.vue';

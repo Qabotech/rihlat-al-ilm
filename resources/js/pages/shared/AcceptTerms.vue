@@ -29,7 +29,6 @@ const busy = ref(false);
 const error = ref('');
 const expanded = reactive({});
 
-const staffText = { terms: 'Terms of Service', privacy: 'Privacy Policy' };
 
 async function load() {
     loading.value = true;
@@ -53,10 +52,11 @@ watch(locale, load);
 const allChecked = computed(() => slugs.value.length > 0 && slugs.value.every((s) => checked[s]));
 
 function title(slug) {
-    if (slug === 'guardian_consent') return auth.isStaff ? 'Parent / guardian consent' : t('legal.guardianConsent');
-    return auth.isStaff ? staffText[slug] : t(`legal.${slug}`);
+    if (slug === 'guardian_consent') return t('legal.guardianConsent');
+    return t(`legal.${slug}`);
 }
-const tx = (key, en, params) => (auth.isStaff ? en : t(key, params));
+// Second argument is the English wording, kept inline for readability.
+const tx = (key, _en, params) => t(key, params);
 
 async function submit() {
     if (!allChecked.value) return;
@@ -117,8 +117,8 @@ async function submit() {
                 <label class="mt-4 flex cursor-pointer items-start gap-3 text-sm font-semibold leading-6">
                     <input v-model="checked[slug]" type="checkbox" class="check" />
                     <span v-if="slug === 'guardian_consent'">{{ tx('legal.guardianConsent', 'Parent / guardian consent') }} ✓</span>
-                    <span v-else-if="slug === 'terms'">{{ auth.isStaff ? 'I have read and agree to the Terms of Service' : t('legal.agreeTerms', { terms: t('legal.terms') }) }}</span>
-                    <span v-else>{{ auth.isStaff ? 'I have read and agree to the Privacy Policy' : t('legal.agreePrivacy', { privacy: t('legal.privacy') }) }}</span>
+                    <span v-else-if="slug === 'terms'">{{ t('legal.agreeTerms', { terms: t('legal.terms') }) }}</span>
+                    <span v-else>{{ t('legal.agreePrivacy', { privacy: t('legal.privacy') }) }}</span>
                 </label>
             </section>
 

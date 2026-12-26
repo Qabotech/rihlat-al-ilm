@@ -28,12 +28,12 @@ class UserFactory extends Factory
 
     public function teacher(): static
     {
-        return $this->state(['role' => User::ROLE_TEACHER, 'locale' => 'en']);
+        return $this->state(['role' => User::ROLE_TEACHER]);
     }
 
     public function admin(): static
     {
-        return $this->state(['role' => User::ROLE_ADMIN, 'locale' => 'en']);
+        return $this->state(['role' => User::ROLE_ADMIN]);
     }
 
     public function english(): static

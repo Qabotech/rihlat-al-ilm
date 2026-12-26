@@ -6,6 +6,9 @@ import Icon from '../../components/Icon.vue';
 import Modal from '../../components/Modal.vue';
 import Spinner from '../../components/Spinner.vue';
 import FieldError from '../../components/FieldError.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const books = ref(null);
 const courses = ref([]);
@@ -52,7 +55,7 @@ async function flip(b, field) {
 }
 
 async function remove(b) {
-    if (!window.confirm(`Delete "${b.title_en}"?`)) return;
+    if (!window.confirm(t('staff.books.deleteConfirm', { title: b.title }))) return;
     await api.delete(`/teacher/books/${b.id}`);
     load();
 }
@@ -60,24 +63,24 @@ async function remove(b) {
 
 <template>
     <div class="mb-5 flex items-center justify-between">
-        <h1 class="section-title mb-0">Books</h1>
-        <button class="btn-gold" @click="openForm()"><Icon name="plus" :size="18" /> New book</button>
+        <h1 class="section-title mb-0">{{ t('staff.nav.books') }}</h1>
+        <button class="btn-gold" @click="openForm()"><Icon name="plus" :size="18" /> {{ t('staff.books.new') }}</button>
     </div>
     <Spinner v-if="!books" />
     <div v-else class="card">
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Title</th><th>Author</th><th>Course · level</th><th>Required</th><th>Available</th><th></th></tr></thead>
+                <thead><tr><th>{{ t('staff.cols.title') }}</th><th>{{ t('staff.cols.author') }}</th><th>{{ t('staff.cols.courseLevel') }}</th><th>{{ t('staff.cols.required') }}</th><th>{{ t('staff.cols.available') }}</th><th></th></tr></thead>
                 <tbody>
                     <tr v-for="b in books" :key="b.id">
-                        <td><div class="font-semibold">{{ b.title_en }}</div><div class="font-ar text-xs text-gray-500" dir="rtl" lang="ar">{{ b.title_ar }}</div></td>
-                        <td class="text-gray-600">{{ b.author_en }}</td>
-                        <td>{{ courses.find((c) => c.id === b.course_id)?.title || '—' }}<span v-if="b.level"> · L{{ b.level }}</span></td>
-                        <td><button class="pill" :class="b.is_required ? 'bg-brick-100 text-brick-700' : 'bg-gray-100 text-gray-500'" @click="flip(b, 'is_required')">{{ b.is_required ? 'Required' : 'Optional' }}</button></td>
-                        <td><button class="pill" :class="b.is_available ? 'bg-brand-100 text-brand-700' : 'bg-gray-100 text-gray-500'" @click="flip(b, 'is_available')">{{ b.is_available ? 'Yes' : 'No' }}</button></td>
+                        <td><div class="font-semibold" dir="ltr" lang="en">{{ b.title_en }}</div><div class="font-ar text-xs text-gray-500" dir="rtl" lang="ar">{{ b.title_ar }}</div></td>
+                        <td class="text-gray-600">{{ b.author }}</td>
+                        <td>{{ courses.find((c) => c.id === b.course_id)?.title || '—' }}<span v-if="b.level"> · {{ t('staff.common.levelShort', { n: b.level }) }}</span></td>
+                        <td><button class="pill" :class="b.is_required ? 'bg-brick-100 text-brick-700' : 'bg-gray-100 text-gray-500'" @click="flip(b, 'is_required')">{{ b.is_required ? t('staff.cols.required') : t('staff.books.optional') }}</button></td>
+                        <td><button class="pill" :class="b.is_available ? 'bg-brand-100 text-brand-700' : 'bg-gray-100 text-gray-500'" @click="flip(b, 'is_available')">{{ b.is_available ? t('staff.common.yes') : t('staff.common.no') }}</button></td>
                         <td class="flex gap-1">
-                            <button class="btn-outline btn-sm" @click="openForm(b)"><Icon name="edit" :size="16" /></button>
-                            <button class="btn-ghost btn-sm text-brick-500" @click="remove(b)"><Icon name="trash" :size="16" /></button>
+                            <button class="btn-outline btn-sm" @click="openForm(b)" :aria-label="t('staff.common.edit')"><Icon name="edit" :size="16" /></button>
+                            <button class="btn-ghost btn-sm text-brick-500" @click="remove(b)" :aria-label="t('staff.common.delete')"><Icon name="trash" :size="16" /></button>
                         </td>
                     </tr>
                 </tbody>
@@ -85,20 +88,20 @@ async function remove(b) {
         </div>
     </div>
 
-    <Modal :open="!!editing" :title="editing?.id ? 'Edit book' : 'New book'" @close="editing = null">
+    <Modal :open="!!editing" :title="editing?.id ? t('staff.books.editTitle') : t('staff.books.new')" @close="editing = null">
         <form v-if="editing" class="grid gap-3" @submit.prevent="save">
             <div class="grid gap-3 sm:grid-cols-2">
-                <div><label class="field-label">Title (English)</label><input v-model="editing.title_en" class="input" /><FieldError :errors="errors" field="title_en" /></div>
-                <div><label class="field-label">Title (Arabic)</label><input v-model="editing.title_ar" class="input font-ar" dir="rtl" lang="ar" /><FieldError :errors="errors" field="title_ar" /></div>
-                <div><label class="field-label">Author (English)</label><input v-model="editing.author_en" class="input" /></div>
-                <div><label class="field-label">Author (Arabic)</label><input v-model="editing.author_ar" class="input font-ar" dir="rtl" lang="ar" /></div>
-                <div><label class="field-label">Course</label><select v-model="editing.course_id" class="input"><option value="">— general library —</option><option v-for="c in courses" :key="c.id" :value="c.id">{{ c.title }}</option></select></div>
-                <div><label class="field-label">Level</label><input v-model.number="editing.level" type="number" min="1" class="input" /></div>
+                <div><label class="field-label">{{ t('staff.books.titleEn') }}</label><input v-model="editing.title_en" class="input" dir="ltr" lang="en" /><FieldError :errors="errors" field="title_en" /></div>
+                <div><label class="field-label">{{ t('staff.books.titleAr') }}</label><input v-model="editing.title_ar" class="input font-ar" dir="rtl" lang="ar" /><FieldError :errors="errors" field="title_ar" /></div>
+                <div><label class="field-label">{{ t('staff.books.authorEn') }}</label><input v-model="editing.author_en" class="input" dir="ltr" lang="en" /></div>
+                <div><label class="field-label">{{ t('staff.books.authorAr') }}</label><input v-model="editing.author_ar" class="input font-ar" dir="rtl" lang="ar" /></div>
+                <div><label class="field-label">{{ t('staff.cols.course') }}</label><select v-model="editing.course_id" class="input"><option value="">{{ t('staff.books.generalLibrary') }}</option><option v-for="c in courses" :key="c.id" :value="c.id">{{ c.title }}</option></select></div>
+                <div><label class="field-label">{{ t('staff.cols.level') }}</label><input v-model.number="editing.level" type="number" min="1" class="input" /></div>
             </div>
-            <div><label class="field-label">Cover image URL</label><input v-model="editing.cover_url" class="input" /><FieldError :errors="errors" field="cover_url" /></div>
-            <label class="flex items-center gap-3 text-sm font-semibold"><input v-model="editing.is_required" type="checkbox" class="check mt-0" /> Required for this course</label>
-            <label class="flex items-center gap-3 text-sm font-semibold"><input v-model="editing.is_available" type="checkbox" class="check mt-0" /> Available</label>
-            <button class="btn-gold mt-2" :disabled="busy">Save book</button>
+            <div><label class="field-label">{{ t('staff.books.coverUrl') }}</label><input v-model="editing.cover_url" class="input" dir="ltr" /><FieldError :errors="errors" field="cover_url" /></div>
+            <label class="flex items-center gap-3 text-sm font-semibold"><input v-model="editing.is_required" type="checkbox" class="check mt-0" /> {{ t('staff.books.requiredForCourse') }}</label>
+            <label class="flex items-center gap-3 text-sm font-semibold"><input v-model="editing.is_available" type="checkbox" class="check mt-0" /> {{ t('staff.cols.available') }}</label>
+            <button class="btn-gold mt-2" :disabled="busy">{{ t('staff.books.save') }}</button>
         </form>
     </Modal>
 </template>

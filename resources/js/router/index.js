@@ -73,17 +73,13 @@ const router = createRouter({
     scrollBehavior: () => ({ top: 0 }),
 });
 
-const isStaffPath = (path) => /^\/(teacher|admin)(\/|$)/.test(path);
-
 router.beforeEach(async (to) => {
     const auth = useAuthStore();
     if (!auth.loaded) await auth.fetchMe();
 
-    // Language: staff panel is English-only; everywhere else uses the
-    // parent's saved choice (or the student account's locale).
-    if (isStaffPath(to.path) || auth.isStaff) {
-        applyLocale('en', { persist: false });
-    } else if (auth.isStudent) {
+    // Language: every signed-in user (parent, teacher, admin) gets the
+    // locale saved on their account; guests keep this device's choice.
+    if (auth.isAuthenticated) {
         applyLocale(auth.user.locale || storedLocale(), { persist: true });
     } else {
         applyLocale(storedLocale(), { persist: false });

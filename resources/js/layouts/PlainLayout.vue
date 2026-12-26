@@ -26,13 +26,13 @@ async function logout() {
             <div class="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
                 <RouterLink :to="auth.isAuthenticated ? auth.homeRoute : { name: 'login' }" class="flex min-h-[44px] items-center gap-2 text-white">
                     <Logo :size="32" />
-                    <span class="font-bold">{{ staff ? 'Rihlat Al-Ilm' : t('brand.name') }}</span>
+                    <span class="font-bold">{{ t('brand.name') }}</span>
                 </RouterLink>
                 <div class="flex items-center gap-2">
-                    <LanguageSwitcher v-if="!staff" light />
+                    <LanguageSwitcher light />
                     <button v-if="auth.isAuthenticated" type="button" class="btn-outline-light btn-sm min-h-[44px]" @click="logout">
                         <Icon name="logout" :size="16" />
-                        <span class="hidden sm:inline">{{ staff ? 'Sign out' : t('common.logout') }}</span>
+                        <span class="hidden sm:inline">{{ t('common.logout') }}</span>
                     </button>
                 </div>
             </div>

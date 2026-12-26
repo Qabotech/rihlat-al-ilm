@@ -34,7 +34,7 @@ export function applyLocale(locale, { persist = true } = {}) {
     return l;
 }
 
-/** The parent's own choice (ignores a temporary forced-English staff view). */
+/** This device's saved choice (used before sign-in). */
 export function storedLocale() {
     try {
         const saved = localStorage.getItem(STORAGE_KEY);

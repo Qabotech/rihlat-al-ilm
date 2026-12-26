@@ -256,14 +256,32 @@ class AppFlowTest extends TestCase
 
     // ---- Locale -----------------------------------------------------------
 
-    public function test_staff_routes_are_english_even_if_record_says_arabic(): void
+    public function test_staff_panel_follows_the_teachers_saved_language(): void
     {
         $teacher = User::where('email', 'teacher@rihlat-al-ilm.com')->first();
         $teacher->update(['locale' => 'ar']);
         Sanctum::actingAs($teacher);
 
+        $this->postJson('/api/teacher/courses', [])->assertStatus(422)->assertHeader('Content-Language', 'ar')
+            ->assertJsonPath('errors.title_en.0', 'حقل العنوان بالإنجليزية مطلوب.');
+        $this->getJson('/api/teacher/lookups')->assertOk()->assertJsonPath('courses.0.title', 'تلاوة القرآن الكريم');
+
+        // Switching to English is saved on the account and applies straight away.
+        $this->patchJson('/api/me/locale', ['locale' => 'en'])->assertOk()->assertJsonPath('locale', 'en');
+        $this->assertSame('en', $teacher->fresh()->locale);
+        Sanctum::actingAs($teacher->fresh());
         $this->postJson('/api/teacher/courses', [])->assertStatus(422)->assertHeader('Content-Language', 'en')
             ->assertJsonPath('errors.title_en.0', 'The title en field is required.');
+    }
+
+    public function test_admin_can_create_an_arabic_speaking_teacher(): void
+    {
+        $this->as('admin@rihlat-al-ilm.com');
+        $this->postJson('/api/admin/teachers', [
+            'name' => 'Ustadh Khalid', 'email' => 'khalid@example.com', 'password' => 'password123',
+            'locale' => 'ar', 'subscription_status' => 'active',
+        ])->assertCreated();
+        $this->assertSame('ar', User::where('email', 'khalid@example.com')->value('locale'));
     }
 
     public function test_locale_switch_persists_on_user(): void

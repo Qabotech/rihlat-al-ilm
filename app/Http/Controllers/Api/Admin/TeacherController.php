@@ -35,7 +35,7 @@ class TeacherController extends Controller
                 'password' => $data['password'],
                 'phone' => $data['phone'] ?? null,
                 'role' => User::ROLE_TEACHER,
-                'locale' => 'en',
+                'locale' => $data['locale'] ?? 'ar',
             ]);
             $teacher->teacherProfile()->create([
                 'subscription_status' => $data['subscription_status'],

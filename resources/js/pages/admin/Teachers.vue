@@ -8,6 +8,9 @@ import Modal from '../../components/Modal.vue';
 import Spinner from '../../components/Spinner.vue';
 import StatusPill from '../../components/StatusPill.vue';
 import FieldError from '../../components/FieldError.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t, locale } = useI18n();
 
 const teachers = ref(null);
 const creating = ref(null);
@@ -52,52 +55,56 @@ async function saveSubscription() {
 
 <template>
     <div class="mb-5 flex items-center justify-between">
-        <h1 class="section-title mb-0">Teachers</h1>
-        <button class="btn-gold" @click="creating = { name: '', email: '', password: '', phone: '', subscription_status: 'active', subscription_expires_at: inAYear() }; errors = {}">
-            <Icon name="plus" :size="18" /> New teacher
+        <h1 class="section-title mb-0">{{ t('staff.nav.teachers') }}</h1>
+        <button class="btn-gold" @click="creating = { name: '', email: '', password: '', phone: '', locale: locale, subscription_status: 'active', subscription_expires_at: inAYear() }; errors = {}">
+            <Icon name="plus" :size="18" /> {{ t('staff.teachers.new') }}
         </button>
     </div>
     <Spinner v-if="!teachers" />
     <div v-else class="card">
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Name</th><th>Email</th><th>Students</th><th>Subscription</th><th>Expires</th><th></th></tr></thead>
+                <thead><tr><th>{{ t('staff.cols.name') }}</th><th>{{ t('staff.cols.email') }}</th><th>{{ t('staff.cols.students') }}</th><th>{{ t('staff.cols.subscription') }}</th><th>{{ t('staff.cols.expires') }}</th><th></th></tr></thead>
                 <tbody>
-                    <tr v-for="t in teachers" :key="t.id">
-                        <td class="font-semibold text-brand-700">{{ t.name }}</td>
-                        <td class="text-gray-600">{{ t.email }}</td>
-                        <td>{{ t.students_count }}</td>
-                        <td><StatusPill :status="t.subscription_status" english /></td>
-                        <td>{{ t.subscription_expires_at ? formatDate(t.subscription_expires_at) : '—' }}</td>
-                        <td><button class="btn-outline btn-sm" @click="editing = { id: t.id, name: t.name, subscription_status: t.subscription_status, subscription_expires_at: t.subscription_expires_at?.slice(0, 10) || '' }">Subscription</button></td>
+                    <tr v-for="tc in teachers" :key="tc.id">
+                        <td class="font-semibold text-brand-700">{{ tc.name }}</td>
+                        <td class="text-gray-600">{{ tc.email }}</td>
+                        <td>{{ tc.students_count }}</td>
+                        <td><StatusPill :status="tc.subscription_status" /></td>
+                        <td>{{ tc.subscription_expires_at ? formatDate(tc.subscription_expires_at) : '—' }}</td>
+                        <td><button class="btn-outline btn-sm" @click="editing = { id: tc.id, name: tc.name, subscription_status: tc.subscription_status, subscription_expires_at: tc.subscription_expires_at?.slice(0, 10) || '' }">{{ t('staff.teachers.subscriptionBtn') }}</button></td>
                     </tr>
                 </tbody>
             </table>
         </div>
     </div>
 
-    <Modal :open="!!creating" title="New teacher" @close="creating = null">
+    <Modal :open="!!creating" :title="t('staff.teachers.new')" @close="creating = null">
         <form v-if="creating" class="grid gap-3" @submit.prevent="create">
-            <div><label class="field-label">Name</label><input v-model="creating.name" class="input" /><FieldError :errors="errors" field="name" /></div>
+            <div><label class="field-label">{{ t('staff.cols.name') }}</label><input v-model="creating.name" class="input" /><FieldError :errors="errors" field="name" /></div>
             <div class="grid gap-3 sm:grid-cols-2">
-                <div><label class="field-label">Email</label><input v-model="creating.email" type="email" class="input" /><FieldError :errors="errors" field="email" /></div>
-                <div><label class="field-label">Temporary password</label><input v-model="creating.password" class="input" /><FieldError :errors="errors" field="password" /></div>
+                <div><label class="field-label">{{ t('staff.cols.email') }}</label><input v-model="creating.email" type="email" class="input" dir="ltr" /><FieldError :errors="errors" field="email" /></div>
+                <div><label class="field-label">{{ t('staff.students.tempPassword') }}</label><input v-model="creating.password" class="input" /><FieldError :errors="errors" field="password" /></div>
             </div>
-            <div><label class="field-label">Phone</label><input v-model="creating.phone" class="input" /></div>
             <div class="grid gap-3 sm:grid-cols-2">
-                <div><label class="field-label">Subscription</label><select v-model="creating.subscription_status" class="input"><option value="active">Active</option><option value="inactive">Inactive</option><option value="expired">Expired</option></select></div>
-                <div><label class="field-label">Expires</label><input v-model="creating.subscription_expires_at" type="date" class="input" /></div>
+                <div><label class="field-label">{{ t('staff.students.phone') }}</label><input v-model="creating.phone" class="input" dir="ltr" /></div>
+                <div><label class="field-label">{{ t('staff.teachers.language') }}</label>
+                    <select v-model="creating.locale" class="input"><option value="ar">{{ t('staff.common.arabic') }}</option><option value="en">{{ t('staff.common.english') }}</option></select></div>
             </div>
-            <p class="rounded-2xl bg-brand-50 p-3 text-xs text-brand-700">The teacher accepts the Terms and Privacy Policy on first sign-in.</p>
-            <button class="btn-gold" :disabled="busy">Create teacher</button>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div><label class="field-label">{{ t('staff.cols.subscription') }}</label><select v-model="creating.subscription_status" class="input"><option value="active">{{ t('status.active') }}</option><option value="inactive">{{ t('status.inactive') }}</option><option value="expired">{{ t('status.expired') }}</option></select></div>
+                <div><label class="field-label">{{ t('staff.cols.expires') }}</label><input v-model="creating.subscription_expires_at" type="date" class="input" /></div>
+            </div>
+            <p class="rounded-2xl bg-brand-50 p-3 text-xs text-brand-700">{{ t('staff.teachers.note') }}</p>
+            <button class="btn-gold" :disabled="busy">{{ t('staff.teachers.create') }}</button>
         </form>
     </Modal>
 
-    <Modal :open="!!editing" :title="`Subscription — ${editing?.name}`" @close="editing = null">
+    <Modal :open="!!editing" :title="t('staff.teachers.subTitle', { name: editing?.name })" @close="editing = null">
         <form v-if="editing" class="grid gap-3" @submit.prevent="saveSubscription">
-            <div><label class="field-label">Status</label><select v-model="editing.subscription_status" class="input"><option value="active">Active</option><option value="inactive">Inactive</option><option value="expired">Expired</option></select></div>
-            <div><label class="field-label">Expires on (empty = no end date)</label><input v-model="editing.subscription_expires_at" type="date" class="input" /></div>
-            <button class="btn-gold" :disabled="busy">Save</button>
+            <div><label class="field-label">{{ t('staff.cols.status') }}</label><select v-model="editing.subscription_status" class="input"><option value="active">{{ t('status.active') }}</option><option value="inactive">{{ t('status.inactive') }}</option><option value="expired">{{ t('status.expired') }}</option></select></div>
+            <div><label class="field-label">{{ t('staff.teachers.expiresOn') }}</label><input v-model="editing.subscription_expires_at" type="date" class="input" /></div>
+            <button class="btn-gold" :disabled="busy">{{ t('staff.common.save') }}</button>
         </form>
     </Modal>
 </template>

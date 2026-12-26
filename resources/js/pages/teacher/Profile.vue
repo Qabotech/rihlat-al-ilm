@@ -2,36 +2,38 @@
 import { useAuthStore } from '../../stores/auth';
 import { formatDate } from '../../i18n';
 import StatusPill from '../../components/StatusPill.vue';
+import LanguageSwitcher from '../../components/LanguageSwitcher.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const auth = useAuthStore();
-const docs = [
-    { slug: 'terms', label: 'Terms of Service' },
-    { slug: 'privacy', label: 'Privacy Policy' },
-];
+const docs = ['terms', 'privacy'];
 </script>
 
 <template>
-    <h1 class="section-title">Profile</h1>
+    <h1 class="section-title">{{ t('profile.title') }}</h1>
     <div class="grid gap-5 md:grid-cols-2">
         <section class="card">
-            <h2 class="card-title">Account</h2>
+            <h2 class="card-title">{{ t('profile.account') }}</h2>
             <p class="font-semibold">{{ auth.user?.name }}</p>
             <p class="muted">{{ auth.user?.email }}</p>
-            <p class="mt-2 text-sm">Role: <b class="capitalize">{{ auth.user?.role }}</b></p>
-            <p class="mt-2 text-xs text-gray-400">The staff panel is English only.</p>
+            <p class="mt-2 text-sm">{{ t('staff.profile.role') }} <b>{{ t(`staff.common.roles.${auth.user?.role}`) }}</b></p>
+            <p class="mt-3 text-xs text-gray-500">{{ t('staff.profile.languageHint') }}</p>
+            <LanguageSwitcher class="mt-2" />
         </section>
         <section v-if="auth.isTeacher" class="card">
-            <h2 class="card-title">Teacher subscription</h2>
-            <StatusPill :status="auth.teacher?.subscription_status || 'inactive'" english />
-            <p v-if="auth.teacher?.subscription_expires_at" class="muted mt-2">Valid until {{ formatDate(auth.teacher.subscription_expires_at) }}</p>
+            <h2 class="card-title">{{ t('staff.profile.teacherSub') }}</h2>
+            <StatusPill :status="auth.teacher?.subscription_status || 'inactive'" />
+            <p v-if="auth.teacher?.subscription_expires_at" class="muted mt-2">{{ t('staff.profile.validUntil', { date: formatDate(auth.teacher.subscription_expires_at) }) }}</p>
         </section>
         <section class="card md:col-span-2">
-            <h2 class="card-title">Legal documents</h2>
+            <h2 class="card-title">{{ t('profile.legal') }}</h2>
             <ul class="space-y-2 text-sm">
-                <li v-for="d in docs" :key="d.slug" class="flex flex-wrap justify-between gap-2">
-                    <RouterLink :to="{ name: 'legal', params: { slug: d.slug } }" class="font-semibold text-brand-600 underline decoration-gold-500">{{ d.label }}</RouterLink>
-                    <span v-if="auth.acceptanceFor(d.slug)" class="text-gray-600">Accepted on {{ formatDate(auth.acceptanceFor(d.slug).accepted_at) }} — version {{ auth.acceptanceFor(d.slug).version }}</span>
-                    <span v-else class="text-brick-500">Not accepted yet</span>
+                <li v-for="d in docs" :key="d" class="flex flex-wrap justify-between gap-2">
+                    <RouterLink :to="{ name: 'legal', params: { slug: d } }" class="font-semibold text-brand-600 underline decoration-gold-500">{{ t(`legal.${d}`) }}</RouterLink>
+                    <span v-if="auth.acceptanceFor(d)" class="text-gray-600">{{ t('legal.acceptedOn', { date: formatDate(auth.acceptanceFor(d).accepted_at), v: auth.acceptanceFor(d).version }) }}</span>
+                    <span v-else class="text-brick-500">{{ t('legal.notAccepted') }}</span>
                 </li>
             </ul>
         </section>

@@ -98,14 +98,13 @@ class AuthController extends Controller
         return response()->json($this->profilePayload($request->user()));
     }
 
-    /** Persist the language choice on the user record (students only). */
+    /** Persist the language choice on the user record (every role). */
     public function updateLocale(UpdateLocaleRequest $request): JsonResponse
     {
         $user = $request->user();
-        if ($user->isStudent()) {
-            $user->update(['locale' => $request->validated('locale')]);
-            app()->setLocale($user->locale);
-        }
+        $user->update(['locale' => $request->validated('locale')]);
+        app()->setLocale($user->locale);
+        \Carbon\Carbon::setLocale($user->locale);
 
         return response()->json(['message' => __('messages.locale_updated'), 'locale' => $user->effectiveLocale()]);
     }

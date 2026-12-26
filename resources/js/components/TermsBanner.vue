@@ -6,7 +6,6 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '../stores/auth';
 
-defineProps({ staff: { type: Boolean, default: false } });
 const { t } = useI18n();
 const auth = useAuthStore();
 const show = computed(() => Object.keys(auth.legal?.upcoming || {}).length > 0);
@@ -15,9 +14,9 @@ const show = computed(() => Object.keys(auth.legal?.upcoming || {}).length > 0);
 <template>
     <div v-if="show" class="bg-gold-100 text-gold-700" role="status">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
-            <span>{{ staff ? 'Our Terms have been updated — please review.' : t('legal.bannerUpdated') }}</span>
+            <span>{{ t('legal.bannerUpdated') }}</span>
             <RouterLink :to="{ name: 'accept-terms', query: { upcoming: 1 } }" class="btn-outline btn-sm">
-                {{ staff ? 'Review' : t('legal.review') }}
+                {{ t('legal.review') }}
             </RouterLink>
         </div>
     </div>

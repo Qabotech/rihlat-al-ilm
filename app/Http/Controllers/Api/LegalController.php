@@ -83,7 +83,7 @@ class LegalController extends Controller
         ]);
     }
 
-    /** Staff always read English; students their saved locale; guests ?locale. */
+    /** Signed-in users read their saved locale; guests pass ?locale. */
     private function locale(Request $request): string
     {
         $user = $request->user('sanctum');

@@ -43,7 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // ---- Everything else requires current terms acceptance -----------------
     Route::middleware('terms')->group(function () {
 
-        // Student / parent portal (bilingual)
+        // Student / parent portal
         Route::prefix('student')
             ->middleware(['role:student', 'student.subscribed'])
             ->controller(PortalController::class)
@@ -56,10 +56,10 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('payments', 'payments');
             });
 
-        // Teacher panel (English). The super-admin uses the same endpoints and
+        // Teacher panel (bilingual). The super-admin uses the same endpoints and
         // sees every student; teachers see only their own.
         Route::prefix('teacher')
-            ->middleware(['locale.en', 'role:teacher,admin', 'teacher.subscribed'])
+            ->middleware(['role:teacher,admin', 'teacher.subscribed'])
             ->group(function () {
                 Route::get('lookups', LookupController::class);
                 Route::get('stats', StatsController::class);
@@ -81,9 +81,9 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::apiResource('books', BookController::class)->except('show');
             });
 
-        // Super-admin only (English): full control of the academy.
+        // Super-admin only: full control of the academy.
         Route::prefix('admin')
-            ->middleware(['locale.en', 'role:admin'])
+            ->middleware(['role:admin'])
             ->group(function () {
                 Route::get('overview', [OverviewController::class, 'overview']);
                 Route::get('users', [OverviewController::class, 'users']);

@@ -30,7 +30,7 @@ const { t } = useI18n();
             <RouterLink :to="{ name: 'legal', params: { slug: 'terms' } }" class="inline-flex min-h-[44px] items-center text-gold-400">{{ t('legal.terms') }}</RouterLink>
             <RouterLink :to="{ name: 'legal', params: { slug: 'privacy' } }" class="inline-flex min-h-[44px] items-center text-gold-400">{{ t('legal.privacy') }}</RouterLink>
             <a href="/guide/parent" class="inline-flex min-h-[44px] items-center text-gold-400">{{ t('footer.guide') }}</a>
-            <a href="/guide/teacher" class="inline-flex min-h-[44px] items-center text-gold-400" lang="en">Teachers' guide</a>
+            <a href="/guide/teacher" class="inline-flex min-h-[44px] items-center text-gold-400">{{ t('footer.teacherGuide') }}</a>
         </footer>
     </div>
 </template>

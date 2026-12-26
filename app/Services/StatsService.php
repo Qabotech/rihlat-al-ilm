@@ -45,7 +45,7 @@ class StatsService
                 'id' => $s->id,
                 'child_name' => $s->child_name,
                 'teacher' => $s->teacher?->name,
-                'course' => $s->course?->title_en,
+                'course' => $s->course?->translated('title'),
                 'current_level' => $s->current_level,
                 'sessions' => $s->sessions_count,
                 'paid' => round((float) $s->paid_total, 2),

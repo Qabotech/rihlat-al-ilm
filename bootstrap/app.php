@@ -4,7 +4,6 @@ use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureStudentSubscribed;
 use App\Http\Middleware\EnsureTeacherSubscribed;
 use App\Http\Middleware\EnsureTermsAccepted;
-use App\Http\Middleware\ForceEnglish;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -33,7 +32,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => EnsureRole::class,
-            'locale.en' => ForceEnglish::class,
             'terms' => EnsureTermsAccepted::class,
             'student.subscribed' => EnsureStudentSubscribed::class,
             'teacher.subscribed' => EnsureTeacherSubscribed::class,

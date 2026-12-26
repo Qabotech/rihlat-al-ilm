@@ -10,8 +10,8 @@ use Illuminate\Database\Seeder;
 /**
  * Demo accounts (password for all: "password").
  *
- *   admin@rihlat-al-ilm.com           super-admin, sees & controls everything
- *   teacher@rihlat-al-ilm.com         teacher, ACTIVE subscription
+ *   admin@rihlat-al-ilm.com           super-admin, sees & controls everything, English panel
+ *   teacher@rihlat-al-ilm.com         teacher, ACTIVE subscription, Arabic panel
  *   expired.teacher@rihlat-al-ilm.com teacher, EXPIRED subscription (locked)
  *   parent.ar@rihlat-al-ilm.com       parent, ACTIVE subscription, Arabic
  *   parent.en@rihlat-al-ilm.com       parent, PENDING subscription, English
@@ -25,12 +25,12 @@ class UserSeeder extends Seeder
         $quran = Course::orderBy('id')->first();
         $arabic = Course::orderBy('id')->skip(1)->first();
 
-        $admin = User::factory()->admin()->create(['name' => 'Academy Admin', 'email' => 'admin@rihlat-al-ilm.com']);
+        $admin = User::factory()->admin()->create(['name' => 'Academy Admin', 'email' => 'admin@rihlat-al-ilm.com', 'locale' => 'en']);
 
-        $teacher = User::factory()->teacher()->create(['name' => 'Ustadh Yusuf', 'email' => 'teacher@rihlat-al-ilm.com']);
+        $teacher = User::factory()->teacher()->create(['name' => 'Ustadh Yusuf', 'email' => 'teacher@rihlat-al-ilm.com', 'locale' => 'ar']);
         $teacher->teacherProfile()->create(['subscription_status' => 'active', 'subscription_expires_at' => now()->addYear()]);
 
-        $expired = User::factory()->teacher()->create(['name' => 'Ustadha Maryam', 'email' => 'expired.teacher@rihlat-al-ilm.com']);
+        $expired = User::factory()->teacher()->create(['name' => 'Ustadha Maryam', 'email' => 'expired.teacher@rihlat-al-ilm.com', 'locale' => 'en']);
         $expired->teacherProfile()->create(['subscription_status' => 'expired', 'subscription_expires_at' => now()->subMonth()]);
 
         $current = ['terms' => '2025-06-01', 'privacy' => '2025-06-01', 'guardian_consent' => '2025-06-01'];
