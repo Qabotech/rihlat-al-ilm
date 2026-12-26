@@ -14,7 +14,13 @@ class ActivitySeeder extends Seeder
     {
         $teacher = User::where('email', 'teacher@rihlat-al-ilm.com')->first();
 
-        foreach (Student::with('latestSubscription')->get() as $student) {
+        $notes = [
+            'ar' => ['تركيز ومشاركة ممتازة.', 'مراجعة الدرس السابق.'],
+            'en' => ['Good focus and participation.', 'Reviewed previous lesson.'],
+        ];
+
+        foreach (Student::with('latestSubscription', 'user')->get() as $student) {
+            $lang = $student->user->locale === 'en' ? 'en' : 'ar';
             if (! $student->course_id) {
                 continue;
             }
@@ -28,7 +34,7 @@ class ActivitySeeder extends Seeder
                     'course_id' => $student->course_id,
                     'session_number' => $i,
                     'held_at' => now()->subWeeks($count - $i + 1)->setTime(16, 0),
-                    'notes' => $i % 2 ? 'Good focus and participation.' : 'Reviewed previous lesson.',
+                    'notes' => $notes[$lang][$i % 2 ? 0 : 1],
                 ]);
             }
         }

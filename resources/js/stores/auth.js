@@ -43,7 +43,7 @@ export const useAuthStore = defineStore('auth', {
 
         async fetchMe() {
             try {
-                const { data } = await api.get('/me');
+                const { data } = await api.get('/me', { skipAuthRedirect: true });
                 this.setProfile(data);
             } catch (_) {
                 this.user = null;

@@ -67,7 +67,8 @@ api.interceptors.response.use(
             error.config.__retried = true;
             return api.request(error.config);
         }
-        if (res.status === 401) handlers.unauthenticated?.();
+        // The startup /me probe is allowed to 401 (guest) without redirecting.
+        if (res.status === 401 && !error.config.skipAuthRedirect) handlers.unauthenticated?.();
         if (res.status === 409 && code === 'terms_outdated') handlers.termsOutdated?.(res.data.outstanding);
         if (res.status === 403 && ['subscription_pending', 'subscription_expired', 'no_student_profile'].includes(code)) {
             handlers.studentBlocked?.(code);
