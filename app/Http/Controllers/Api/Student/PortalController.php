@@ -97,11 +97,11 @@ class PortalController extends Controller
     {
         $this->authorize('download', $certificate);
 
-        if (! $certificate->pdf_path || ! Storage::disk('local')->exists($certificate->pdf_path)) {
+        if (! $certificate->pdf_path || ! Storage::disk('certificates')->exists($certificate->pdf_path)) {
             return response()->json(['code' => 'certificate_missing', 'message' => __('messages.certificate_missing')], 404);
         }
 
-        return Storage::disk('local')->download(
+        return Storage::disk('certificates')->download(
             $certificate->pdf_path,
             "rihlat-al-ilm-certificate-{$certificate->id}.pdf",
             ['Content-Type' => 'application/pdf']

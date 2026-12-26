@@ -46,18 +46,18 @@ class CertificateController extends Controller
     {
         $this->authorize('download', $certificate);
 
-        if (! $certificate->pdf_path || ! Storage::disk('local')->exists($certificate->pdf_path)) {
+        if (! $certificate->pdf_path || ! Storage::disk('certificates')->exists($certificate->pdf_path)) {
             $this->certificates->render($certificate); // regenerate if the file went missing
         }
 
-        return Storage::disk('local')->download($certificate->fresh()->pdf_path, "rihlat-al-ilm-certificate-{$certificate->id}.pdf", ['Content-Type' => 'application/pdf']);
+        return Storage::disk('certificates')->download($certificate->fresh()->pdf_path, "rihlat-al-ilm-certificate-{$certificate->id}.pdf", ['Content-Type' => 'application/pdf']);
     }
 
     public function destroy(Request $request, Certificate $certificate): JsonResponse
     {
         $this->authorize('delete', $certificate);
         if ($certificate->pdf_path) {
-            Storage::disk('local')->delete($certificate->pdf_path);
+            Storage::disk('certificates')->delete($certificate->pdf_path);
         }
         $certificate->delete();
 

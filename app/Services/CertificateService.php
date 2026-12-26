@@ -86,8 +86,8 @@ class CertificateService
             'defaultFont' => 'Cairo',
         ])->loadHTML($html)->setPaper('a4', 'landscape');
 
-        $path = "certificates/{$certificate->id}.pdf";
-        Storage::disk('local')->put($path, $pdf->output());
+        $path = "{$certificate->id}.pdf"; // relative to the "certificates" disk
+        Storage::disk('certificates')->put($path, $pdf->output());
         $certificate->update(['pdf_path' => $path]);
 
         return $path;

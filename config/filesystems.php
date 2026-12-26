@@ -38,6 +38,15 @@ return [
             'report' => false,
         ],
 
+        // Generated certificate PDFs (never public; streamed via an
+        // authenticated API route). certificates.pdf_path is relative to this root.
+        'certificates' => [
+            'driver' => 'local',
+            'root' => storage_path('app/certificates'),
+            'serve' => false,
+            'throw' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
