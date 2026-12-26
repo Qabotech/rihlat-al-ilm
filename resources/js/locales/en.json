@@ -114,7 +114,11 @@
     "title": "Courses",
     "enrolled": "Enrolled",
     "levels": "{n} levels",
-    "empty": "No courses are available right now."
+    "empty": "No courses are available right now.",
+    "yourLevel": "Level {n}: {title}",
+    "levelPrice": "Price of this level: {price}",
+    "sessionsProgress": "{done} of {needed} sessions for this level",
+    "minSessions": "{n} sessions min."
   },
   "books": {
     "title": "Books",
@@ -352,7 +356,12 @@
       "addLevel": "Add level",
       "save": "Save course",
       "up": "Move up",
-      "remove": "Remove"
+      "remove": "Remove",
+      "levelPrice": "Price ({currency})",
+      "minSessions": "Minimum sessions",
+      "minSessionsShort": "min. {n} sessions",
+      "levelTitleEn": "Level {n} title (English)",
+      "levelTitleAr": "Level {n} title (Arabic)"
     },
     "books": {
       "new": "New book",
@@ -439,6 +448,22 @@
       "teacherBooks": "Your own books. Only your students and their parents see them.",
       "adminBooks": "Books you add here form the academy catalogue and are recommended to every teacher. Teachers' own books are listed after them.",
       "owner": "Owner"
+    },
+    "enrol": {
+      "title": "Courses & levels",
+      "hint": "Each course this student takes, at its own level. Each level has its price and the minimum sessions before moving up.",
+      "main": "Main",
+      "makeMain": "Make main",
+      "sessionsAtLevel": "{done} / {needed} sessions at this level",
+      "ready": "Ready",
+      "noMinimum": "{done} sessions at this level · no minimum",
+      "none": "Not in any course yet.",
+      "addCourse": "Add a course",
+      "chooseCourse": "Choose a course",
+      "add": "Add",
+      "removeConfirm": "Take this student out of \"{course}\"? Their past sessions stay.",
+      "moveUpAnyway": "Move up anyway?",
+      "editHint": "Courses and levels are set in the \"Courses & levels\" section of this page."
     }
   },
   "teacherCode": {

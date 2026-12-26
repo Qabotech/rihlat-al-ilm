@@ -52,6 +52,8 @@ class UserSeeder extends Seeder
         // 1) Active, Arabic.
         $p1 = User::factory()->create(['name' => 'أم أحمد', 'email' => 'parent.ar@rihlat-al-ilm.com', 'locale' => 'ar']);
         $s1 = $p1->student()->create(['teacher_id' => $teacher->id, 'course_id' => $quran->id, 'child_name' => 'أحمد', 'child_dob' => '2016-04-12', 'current_level' => 3]);
+        // Ahmad also takes Arabic, at his own level there.
+        $s1->enrollments()->create(['course_id' => $arabic->id, 'current_level' => 2]);
         $s1->subscriptions()->create(['status' => 'active', 'start_at' => now()->subMonth(), 'end_at' => now()->addMonths(2), 'amount' => 300]);
         $this->accept($p1, $current, now()->subMonth());
 

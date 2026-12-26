@@ -15,6 +15,7 @@ class SessionResource extends JsonResource
             'course_id' => $this->course_id,
             'course_title' => $this->whenLoaded('course', fn () => $this->course->translated('title')),
             'session_number' => $this->session_number,
+            'level' => $this->level,
             'held_at' => $this->held_at?->toIso8601String(),
             'notes' => $this->notes,
         ];

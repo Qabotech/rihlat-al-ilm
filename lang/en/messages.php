@@ -22,4 +22,6 @@ return [
     'course_not_yours' => 'Choose one of your own courses.',
     'catalogue_course_added' => '":title" was added to your courses. You can now edit it.',
     'catalogue_book_added' => '":title" was added to your books.',
+    'level_out_of_range' => 'Choose a level from 1 to :max.',
+    'min_sessions_not_met' => 'Only :done of the :needed sessions this level needs are done.',
 ];

@@ -16,7 +16,7 @@ class ClassSession extends Model
 
     protected $table = 'sessions';
 
-    protected $fillable = ['student_id', 'course_id', 'session_number', 'held_at', 'notes'];
+    protected $fillable = ['student_id', 'course_id', 'level', 'session_number', 'held_at', 'notes'];
 
     protected function casts(): array
     {

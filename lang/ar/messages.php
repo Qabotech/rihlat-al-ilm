@@ -21,4 +21,6 @@ return [
     'course_not_yours' => 'اختر دورة من دوراتك.',
     'catalogue_course_added' => 'أُضيفت «:title» إلى دوراتك، ويمكنك الآن تعديلها.',
     'catalogue_book_added' => 'أُضيف «:title» إلى كتبك.',
+    'level_out_of_range' => 'اختر مستوى من 1 إلى :max.',
+    'min_sessions_not_met' => 'أُنجزت :done فقط من :needed حصص يحتاجها هذا المستوى.',
 ];

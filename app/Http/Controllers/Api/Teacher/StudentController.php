@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Teacher\StoreStudentRequest;
 use App\Http\Requests\Teacher\UpdateStudentRequest;
 use App\Http\Resources\CertificateResource;
+use App\Http\Resources\EnrollmentResource;
 use App\Http\Resources\PaymentResource;
 use App\Http\Resources\SessionResource;
 use App\Http\Resources\StudentResource;
@@ -89,6 +90,7 @@ class StudentController extends Controller
             'payments' => PaymentResource::collection($student->payments()->with('confirmedBy')->get()),
             'subscriptions' => SubscriptionResource::collection($student->subscriptions()->get()),
             'sessions' => SessionResource::collection($student->sessions()->with('course')->get()),
+            'enrollments' => EnrollmentResource::collection($student->enrollments()->with('course.levels')->get()->each->setRelation('student', $student)),
             'certificates' => CertificateResource::collection($student->certificates()->with('course', 'issuedBy')->get()),
         ]);
     }

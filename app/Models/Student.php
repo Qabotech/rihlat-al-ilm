@@ -39,6 +39,28 @@ class Student extends Model
         return $this->belongsTo(Course::class);
     }
 
+    /** Every course the student takes, each at its own level. */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class)->orderBy('id');
+    }
+
+    /**
+     * The main course (course_id / current_level) is always one of the
+     * enrollments: saving the student keeps that enrollment in step.
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (Student $student) {
+            if ($student->course_id && ($student->wasChanged(['course_id', 'current_level']) || $student->wasRecentlyCreated)) {
+                Enrollment::updateOrCreate(
+                    ['student_id' => $student->id, 'course_id' => $student->course_id],
+                    ['current_level' => $student->current_level ?: 1]
+                );
+            }
+        });
+    }
+
     public function subscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class)->latest('id');

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Teacher\BookController;
 use App\Http\Controllers\Api\Teacher\CatalogueController;
 use App\Http\Controllers\Api\Teacher\CertificateController;
 use App\Http\Controllers\Api\Teacher\CourseController;
+use App\Http\Controllers\Api\Teacher\EnrollmentController;
 use App\Http\Controllers\Api\Teacher\LookupController;
 use App\Http\Controllers\Api\Teacher\PaymentController;
 use App\Http\Controllers\Api\Teacher\SessionController;
@@ -80,6 +81,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
                 Route::apiResource('students', StudentController::class);
                 Route::post('students/{student}/sessions', [SessionController::class, 'store']);
+                Route::post('students/{student}/enrollments', [EnrollmentController::class, 'store']);
+                Route::post('students/{student}/enrollments/{enrollment}/main', [EnrollmentController::class, 'main']);
+                Route::delete('students/{student}/enrollments/{enrollment}', [EnrollmentController::class, 'destroy']);
                 Route::delete('sessions/{session}', [SessionController::class, 'destroy']);
 
                 Route::get('payments', [PaymentController::class, 'index']);

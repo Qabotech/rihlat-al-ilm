@@ -32,6 +32,8 @@ class CourseResource extends JsonResource
                 'title' => $l->translated('title'),
                 'title_en' => $l->title_en,
                 'title_ar' => $l->title_ar,
+                'price' => $l->price !== null ? (float) $l->price : null,
+                'min_sessions' => $l->min_sessions,
             ])),
             'books_count' => $this->whenCounted('books'),
             'teacher_id' => $this->teacher_id,

@@ -13,7 +13,7 @@ class CourseSeeder extends Seeder
     {
         $courses = [
             [
-                'title_en' => 'Quran Recitation', 'title_ar' => 'تلاوة القرآن الكريم',
+                'title_en' => 'Quran Recitation', 'price' => 40, 'title_ar' => 'تلاوة القرآن الكريم',
                 'description_en' => 'Correct pronunciation and fluent recitation, from the letters to full surahs.',
                 'description_ar' => 'النطق الصحيح والتلاوة المتقنة، من الحروف إلى السور كاملة.',
                 'levels' => [
@@ -25,7 +25,7 @@ class CourseSeeder extends Seeder
                 ],
             ],
             [
-                'title_en' => 'Arabic Language', 'title_ar' => 'اللغة العربية',
+                'title_en' => 'Arabic Language', 'price' => 35, 'title_ar' => 'اللغة العربية',
                 'description_en' => 'Reading, writing and speaking Arabic for young learners.',
                 'description_ar' => 'القراءة والكتابة والمحادثة باللغة العربية للمتعلمين الصغار.',
                 'levels' => [
@@ -36,7 +36,7 @@ class CourseSeeder extends Seeder
                 ],
             ],
             [
-                'title_en' => 'Islamic Studies', 'title_ar' => 'الدراسات الإسلامية',
+                'title_en' => 'Islamic Studies', 'price' => 30, 'title_ar' => 'الدراسات الإسلامية',
                 'description_en' => 'Faith, manners and the stories of the prophets.',
                 'description_ar' => 'العقيدة والآداب وقصص الأنبياء.',
                 'levels' => [
@@ -53,8 +53,12 @@ class CourseSeeder extends Seeder
                 'description_en' => $c['description_en'], 'description_ar' => $c['description_ar'],
                 'level_min' => 1, 'level_max' => count($c['levels']), 'is_available' => true,
             ]);
+            // Each level costs a little more and needs a few more sessions than the last.
             foreach ($c['levels'] as $i => [$en, $ar]) {
-                $course->levels()->create(['level_number' => $i + 1, 'title_en' => $en, 'title_ar' => $ar]);
+                $course->levels()->create([
+                    'level_number' => $i + 1, 'title_en' => $en, 'title_ar' => $ar,
+                    'price' => $c['price'] + 10 * $i, 'min_sessions' => 6 + 2 * $i,
+                ]);
             }
         }
 

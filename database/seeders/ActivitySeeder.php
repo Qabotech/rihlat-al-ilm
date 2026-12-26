@@ -32,6 +32,7 @@ class ActivitySeeder extends Seeder
             for ($i = 1; $i <= $count; $i++) {
                 $student->sessions()->create([
                     'course_id' => $student->course_id,
+                    'level' => $student->current_level,
                     'session_number' => $i,
                     'held_at' => now()->subWeeks($count - $i + 1)->setTime(16, 0),
                     'notes' => $notes[$lang][$i % 2 ? 0 : 1],

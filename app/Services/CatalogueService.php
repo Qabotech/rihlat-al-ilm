@@ -48,7 +48,7 @@ class CatalogueService
             $course->save();
 
             foreach ($source->levels as $level) {
-                $course->levels()->create($level->only(['level_number', 'title_en', 'title_ar']));
+                $course->levels()->create($level->only(['level_number', 'title_en', 'title_ar', 'price', 'min_sessions']));
             }
 
             Book::catalogue()->where('course_id', $source->id)->get()

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\BookResource;
 use App\Http\Resources\CertificateResource;
 use App\Http\Resources\CourseResource;
+use App\Http\Resources\EnrollmentResource;
 use App\Http\Resources\PaymentResource;
 use App\Http\Resources\SessionResource;
 use App\Http\Resources\SubscriptionResource;
@@ -66,6 +67,9 @@ class PortalController extends Controller
 
         return response()->json([
             'enrolled_course_id' => $student->course_id,
+            'currency' => config('academy.currency'),
+            // Each course the child takes, with their level, its price and session progress.
+            'enrollments' => EnrollmentResource::collection($student->enrollments()->with('course.levels')->get()->each->setRelation('student', $student)),
             'courses' => CourseResource::collection($courses),
         ]);
     }

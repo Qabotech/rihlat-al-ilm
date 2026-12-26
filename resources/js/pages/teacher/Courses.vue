@@ -11,6 +11,7 @@ import Modal from '../../components/Modal.vue';
 import Spinner from '../../components/Spinner.vue';
 import FieldError from '../../components/FieldError.vue';
 import { useI18n } from 'vue-i18n';
+import { formatMoney } from '../../i18n';
 
 const { t } = useI18n();
 
@@ -51,19 +52,26 @@ const suggestions = computed(() => {
     return recommended.value.filter((c) => words.some((w) => c.title_en.toLowerCase().includes(w) || c.title_ar.includes(w))).slice(0, 3);
 });
 
+// One row of the level track: titles, price and minimum sessions (both optional).
+const levelForm = (l = {}) => ({ title_en: l.title_en || '', title_ar: l.title_ar || '', price: l.price ?? '', min_sessions: l.min_sessions ?? '' });
+const levelPayload = (l) => ({ ...l, price: l.price === '' || l.price == null ? null : Number(l.price), min_sessions: l.min_sessions === '' || l.min_sessions == null ? null : Number(l.min_sessions) });
+const currency = ref('EUR');
+api.get('/teacher/lookups').then(({ data }) => (currency.value = data.currency));
+
 function openForm(c = null) {
     errors.value = {};
     editing.value = c
         ? { id: c.id, title_en: c.title_en, title_ar: c.title_ar, description_en: c.description_en || '', description_ar: c.description_ar || '', is_available: c.is_available,
-            levels: c.levels.map((l) => ({ title_en: l.title_en, title_ar: l.title_ar })) }
-        : { title_en: '', title_ar: '', description_en: '', description_ar: '', is_available: true, levels: [{ title_en: '', title_ar: '' }] };
+            levels: c.levels.map(levelForm) }
+        : { title_en: '', title_ar: '', description_en: '', description_ar: '', is_available: true, levels: [levelForm()] };
 }
 
 async function save() {
     busy.value = true;
     errors.value = {};
     try {
-        const { id, ...payload } = editing.value;
+        const { id, ...form } = editing.value;
+        const payload = { ...form, levels: form.levels.map(levelPayload) };
         id ? await api.put(`/teacher/courses/${id}`, payload) : await api.post('/teacher/courses', payload);
         editing.value = null;
         load();
@@ -77,7 +85,7 @@ async function save() {
 async function toggle(c) {
     await api.put(`/teacher/courses/${c.id}`, {
         title_en: c.title_en, title_ar: c.title_ar, description_en: c.description_en, description_ar: c.description_ar,
-        is_available: !c.is_available, levels: c.levels.map((l) => ({ title_en: l.title_en, title_ar: l.title_ar })),
+        is_available: !c.is_available, levels: c.levels.map((l) => levelPayload(levelForm(l))),
     });
     load();
 }
@@ -134,9 +142,14 @@ const move = (i, d) => {
             <p v-if="auth.isAdmin" class="mt-1"><span class="pill" :class="c.teacher_id ? 'bg-gray-100 text-gray-600' : 'bg-gold-100 text-gold-700'">{{ c.teacher_id ? t('staff.catalogue.ownedBy', { name: c.teacher_name }) : t('staff.catalogue.academy') }}</span></p>
             <p class="mt-2 text-sm text-gray-600">{{ c.description }}</p>
             <ol class="mt-3 space-y-1 text-sm">
-                <li v-for="l in c.levels" :key="l.id" class="flex justify-between gap-2">
+                <li v-for="l in c.levels" :key="l.id" class="flex flex-wrap justify-between gap-x-2">
                     <span dir="ltr" lang="en"><b class="text-brand-500">{{ l.level_number }}.</b> {{ l.title_en }}</span>
                     <span class="font-ar text-gray-500" dir="rtl" lang="ar">{{ l.title_ar }}</span>
+                    <span v-if="l.price != null || l.min_sessions" class="w-full text-xs text-gray-500">
+                        <template v-if="l.price != null">{{ formatMoney(l.price, currency) }}</template>
+                        <template v-if="l.price != null && l.min_sessions"> · </template>
+                        <template v-if="l.min_sessions">{{ t('staff.courses.minSessionsShort', { n: l.min_sessions }) }}</template>
+                    </span>
                 </li>
             </ol>
             <p class="mt-2 text-xs text-gray-400">{{ t('staff.courses.booksCount', { n: c.books_count }) }}</p>
@@ -168,15 +181,24 @@ const move = (i, d) => {
 
             <div>
                 <p class="field-label">{{ t('staff.courses.levelTrack') }}</p>
-                <div v-for="(l, i) in editing.levels" :key="i" class="mb-2 flex items-center gap-2">
-                    <span class="w-6 text-center font-bold text-brand-500">{{ i + 1 }}</span>
-                    <input v-model="l.title_en" class="input" dir="ltr" lang="en" placeholder="English" />
-                    <input v-model="l.title_ar" class="input font-ar" dir="rtl" lang="ar" placeholder="عربي" />
-                    <button type="button" class="btn-ghost btn-sm px-2" @click="move(i, -1)" :aria-label="t('staff.courses.up')">↑</button>
-                    <button type="button" class="btn-ghost btn-sm px-2 text-brick-500" @click="editing.levels.splice(i, 1)" :aria-label="t('staff.courses.remove')">✕</button>
+                <div v-for="(l, i) in editing.levels" :key="i" class="mb-2 rounded-2xl border border-gray-100 bg-gray-50/60 p-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 shrink-0 text-center font-bold text-brand-500">{{ i + 1 }}</span>
+                        <input v-model="l.title_en" class="input" dir="ltr" lang="en" placeholder="English" :aria-label="t('staff.courses.levelTitleEn', { n: i + 1 })" />
+                        <input v-model="l.title_ar" class="input font-ar" dir="rtl" lang="ar" placeholder="عربي" :aria-label="t('staff.courses.levelTitleAr', { n: i + 1 })" />
+                        <button type="button" class="btn-ghost btn-sm px-2" @click="move(i, -1)" :aria-label="t('staff.courses.up')">↑</button>
+                        <button type="button" class="btn-ghost btn-sm px-2 text-brick-500" @click="editing.levels.splice(i, 1)" :aria-label="t('staff.courses.remove')">✕</button>
+                    </div>
+                    <div class="mt-2 grid grid-cols-2 gap-2 ps-8">
+                        <label class="text-xs font-semibold text-gray-600">{{ t('staff.courses.levelPrice', { currency }) }}
+                            <input v-model="l.price" type="number" min="0" step="0.01" inputmode="decimal" class="input mt-1" dir="ltr" /></label>
+                        <label class="text-xs font-semibold text-gray-600">{{ t('staff.courses.minSessions') }}
+                            <input v-model="l.min_sessions" type="number" min="0" step="1" inputmode="numeric" class="input mt-1" dir="ltr" /></label>
+                    </div>
+                    <FieldError :errors="errors" :field="`levels.${i}.price`" /><FieldError :errors="errors" :field="`levels.${i}.min_sessions`" />
                 </div>
                 <FieldError :errors="errors" field="levels" />
-                <button type="button" class="btn-ghost btn-sm" @click="editing.levels.push({ title_en: '', title_ar: '' })"><Icon name="plus" :size="16" /> {{ t('staff.courses.addLevel') }}</button>
+                <button type="button" class="btn-ghost btn-sm" @click="editing.levels.push(levelForm())"><Icon name="plus" :size="16" /> {{ t('staff.courses.addLevel') }}</button>
             </div>
             <button class="btn-gold mt-2" :disabled="busy">{{ t('staff.courses.save') }}</button>
         </form>

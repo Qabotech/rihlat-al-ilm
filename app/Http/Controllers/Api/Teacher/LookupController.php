@@ -26,7 +26,10 @@ class LookupController extends Controller
                         ? $c->translated('title').' — '.$c->teacher->name
                         : $c->translated('title'),
                     'level_max' => $c->level_max,
-                    'levels' => $c->levels->map(fn ($l) => ['id' => $l->id, 'level_number' => $l->level_number, 'title' => $l->translated('title')]),
+                    'levels' => $c->levels->map(fn ($l) => [
+                        'id' => $l->id, 'level_number' => $l->level_number, 'title' => $l->translated('title'),
+                        'price' => $l->price !== null ? (float) $l->price : null, 'min_sessions' => $l->min_sessions,
+                    ]),
                 ]),
             'teachers' => $request->user()->isAdmin()
                 ? User::where('role', User::ROLE_TEACHER)->orderBy('name')->get(['id', 'name'])

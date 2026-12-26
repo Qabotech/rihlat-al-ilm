@@ -65,7 +65,10 @@ class CourseController extends Controller
         foreach ($levels as $i => $level) {
             $course->levels()->updateOrCreate(
                 ['level_number' => $i + 1],
-                ['title_en' => $level['title_en'], 'title_ar' => $level['title_ar']]
+                [
+                    'title_en' => $level['title_en'], 'title_ar' => $level['title_ar'],
+                    'price' => $level['price'] ?? null, 'min_sessions' => $level['min_sessions'] ?? null,
+                ]
             );
         }
         $course->levels()->where('level_number', '>', count($levels))->delete();

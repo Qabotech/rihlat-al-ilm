@@ -577,4 +577,73 @@ class AppFlowTest extends TestCase
         $cert->update(['issued_at' => '2025-12-31 12:00:00']); // already 1 January in Auckland
         $this->assertSame('1 January 2026', \App\Support\Timezone::local($cert->fresh()->issued_at, 'Pacific/Auckland')->format('j F Y'));
     }
+
+    public function test_each_course_level_has_a_price_and_minimum_sessions(): void
+    {
+        $this->as('teacher@rihlat-al-ilm.com');
+        $course = $this->postJson('/api/teacher/courses', ['title_en' => 'Tajweed', 'title_ar' => 'التجويد', 'is_available' => true, 'levels' => [
+            ['title_en' => 'Basics', 'title_ar' => 'الأساسيات', 'price' => 45.5, 'min_sessions' => 8],
+            ['title_en' => 'Advanced', 'title_ar' => 'متقدم', 'price' => null, 'min_sessions' => null],
+        ]])->assertCreated();
+        $course->assertJsonPath('course.levels.0.price', 45.5)->assertJsonPath('course.levels.0.min_sessions', 8)
+            ->assertJsonPath('course.levels.1.price', null);
+
+        $this->postJson('/api/teacher/courses', ['title_en' => 'X', 'title_ar' => 'س', 'levels' => [['title_en' => 'A', 'title_ar' => 'أ', 'price' => -1, 'min_sessions' => 'lots']]])
+            ->assertStatus(422)->assertJsonValidationErrors(['levels.0.price', 'levels.0.min_sessions']);
+    }
+
+    public function test_teacher_sets_a_level_per_course_and_minimum_sessions_guard_moving_up(): void
+    {
+        $yusuf = $this->as('teacher@rihlat-al-ilm.com');
+        $adam = Student::where('child_name', 'Adam')->first(); // Arabic, level 1, no sessions yet
+        $arabic = $adam->course;
+        $quran = \App\Models\Course::where('teacher_id', $yusuf->id)->where('title_en', 'Quran Recitation')->first();
+        $needed = $arabic->levels()->where('level_number', 1)->value('min_sessions');
+
+        // Add a second course at its own level.
+        $res = $this->postJson("/api/teacher/students/{$adam->id}/enrollments", ['course_id' => $quran->id, 'current_level' => 2])->assertOk();
+        $this->assertCount(2, $res->json('enrollments'));
+        $q = collect($res->json('enrollments'))->firstWhere('course_id', $quran->id);
+        $this->assertSame(2, $q['current_level']);
+        $this->assertFalse($q['is_main']);
+        $this->assertEquals($quran->levels()->where('level_number', 2)->value('price'), $q['price']);
+        $this->postJson("/api/teacher/students/{$adam->id}/enrollments", ['course_id' => $quran->id, 'current_level' => 99])->assertStatus(422);
+
+        // Moving up in Arabic before its minimum sessions is refused unless confirmed.
+        $this->postJson("/api/teacher/students/{$adam->id}/enrollments", ['course_id' => $arabic->id, 'current_level' => 2])
+            ->assertStatus(422)->assertJsonPath('code', 'min_sessions_not_met')->assertJsonPath('needed', $needed)->assertJsonPath('done', 0);
+
+        for ($i = 0; $i < $needed; $i++) {
+            $this->postJson("/api/teacher/students/{$adam->id}/sessions", ['course_id' => $arabic->id, 'held_at' => now()->subDays($i + 1)->toDateTimeString()])
+                ->assertCreated()->assertJsonPath('session.level', 1);
+        }
+        $this->postJson("/api/teacher/students/{$adam->id}/enrollments", ['course_id' => $arabic->id, 'current_level' => 2])->assertOk();
+        $this->assertSame(2, $adam->fresh()->current_level); // main course stays in step
+
+        // At level 2 the count starts again; the teacher may still move up by confirming.
+        $this->postJson("/api/teacher/students/{$adam->id}/enrollments", ['course_id' => $arabic->id, 'current_level' => 3])->assertStatus(422);
+        $this->postJson("/api/teacher/students/{$adam->id}/enrollments", ['course_id' => $arabic->id, 'current_level' => 3, 'override' => true])->assertOk();
+
+        // Another teacher's course can't be added.
+        $maryamCourse = \App\Models\Course::where('teacher_id', '!=', $yusuf->id)->whereNotNull('teacher_id')->first();
+        $this->postJson("/api/teacher/students/{$adam->id}/enrollments", ['course_id' => $maryamCourse->id, 'current_level' => 1])->assertStatus(422);
+
+        // Removing the main course makes the next one main.
+        $main = \App\Models\Enrollment::where('student_id', $adam->id)->where('course_id', $arabic->id)->first();
+        $this->deleteJson("/api/teacher/students/{$adam->id}/enrollments/{$main->id}")->assertOk()->assertJsonPath('course_id', $quran->id);
+        $this->assertSame(2, $adam->fresh()->current_level);
+
+    }
+
+    public function test_parent_sees_their_childs_courses_levels_and_prices(): void
+    {
+        $this->as('parent.ar@rihlat-al-ilm.com');
+        $enrollments = collect($this->getJson('/api/student/courses')->assertOk()->json('enrollments'));
+        $this->assertCount(2, $enrollments); // Ahmad: Quran (main) and Arabic
+        $quran = $enrollments->firstWhere('is_main', true);
+        $this->assertSame(3, $quran['current_level']);
+        $this->assertNotNull($quran['price']);
+        $this->assertNotNull($quran['min_sessions']);
+        $this->assertIsInt($quran['sessions_at_level']);
+    }
 }
