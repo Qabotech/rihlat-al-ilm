@@ -33,5 +33,6 @@ async function check() {
             <RouterLink :to="{ name: 'student.profile' }" class="btn-outline">{{ t('nav.profile') }}</RouterLink>
         </div>
         <p class="muted mt-6">{{ t('pending.contact') }}</p>
+        <a href="/guide/parent#status" class="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-600 underline decoration-gold-500 underline-offset-4">{{ t('footer.guide') }}</a>
     </div>
 </template>

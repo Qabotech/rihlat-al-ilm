@@ -103,6 +103,7 @@ config/academy.php                      brand, domain, currency, default subscri
 database/{migrations,seeders,factories}
 lang/{en,ar}/                           validation, auth, messages, certificate, legal
 resources/legal/{en,ar}/{terms,privacy}.md (+ archive/)
+resources/guides/{parent,teacher}.html  help guides served at /guide/parent and /guide/teacher
 resources/views/app.blade.php           SPA shell
 resources/views/pdf/certificate.blade.php
 resources/fonts/Cairo-*.ttf             fonts for dompdf
@@ -122,6 +123,13 @@ public/fonts/                           self-hosted woff2 (Cairo, Inter)
 storage/app/certificates/               generated PDFs ("certificates" disk, never public)
 tests/Feature/AppFlowTest.php
 ```
+
+### Help guides
+
+* **`/guide/parent`**: bilingual (Arabic RTL / English) guide for families, with a clickable phone mock-up of the app, getting-started steps, subscription statuses, privacy and FAQ.
+* **`/guide/teacher`**: English guide for teachers, covering the workflow, the rules the app enforces, teacher vs admin, tips, FAQ and an interactive payment-confirmation demo.
+
+They are self-contained HTML files in `resources/guides/`, served by `GuideController`. They use the same self-hosted fonts as the app, so they work offline in a WebView. They are linked from the login screen, the app footers (parents get the parent guide, staff get the teacher guide) and the pending screen. To edit one, change the HTML file; no build step is needed.
 
 ## 4. Business rules and where they are enforced
 

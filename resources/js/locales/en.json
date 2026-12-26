@@ -147,7 +147,8 @@
     "languageHint": "Your choice is saved on this device and on your account."
   },
   "footer": {
-    "rights": "© {year} Rihlat Al-Ilm"
+    "rights": "© {year} Rihlat Al-Ilm",
+    "guide": "Parents’ guide"
   },
   "errors": {
     "notFound": "Page not found",

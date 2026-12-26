@@ -23,6 +23,10 @@ const year = new Date().getFullYear();
                 <RouterLink :to="{ name: 'legal', params: { slug: 'privacy' } }" class="inline-flex min-h-[44px] items-center text-gold-400 hover:text-gold-300">
                     {{ staff ? 'Privacy Policy' : t('legal.privacy') }}
                 </RouterLink>
+                <!-- Server-rendered help guide (plain link, not a SPA route) -->
+                <a :href="staff ? '/guide/teacher' : '/guide/parent'" class="inline-flex min-h-[44px] items-center text-gold-400 hover:text-gold-300">
+                    {{ staff ? 'Teachers\' guide' : t('footer.guide') }}
+                </a>
                 <span class="text-white/70">{{ staff ? `© ${year} Rihlat Al-Ilm` : t('footer.rights', { year }) }}</span>
             </nav>
         </div>

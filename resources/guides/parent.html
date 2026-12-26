@@ -5,8 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rihlat Al-Ilm for parents</title>
 <meta name="claude:search" content="A bilingual Arabic and English guide for parents explaining the Rihlat Al-Ilm course-progress app. It shows a clickable phone mock-up of the app's dashboard, courses, books and certificates, the steps to get started, subscription statuses, privacy and FAQs. Deep green and gold look with the Cairo typeface; an explainer or help page for a parent portal.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+/* Self-hosted fonts (same files as the app; no CDN, works offline in a WebView) */
+@font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(/fonts/cairo-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(/fonts/cairo-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;font-weight:700 800;font-display:swap;src:url(/fonts/cairo-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(/fonts/cairo-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(/fonts/cairo-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cairo;font-weight:700 800;font-display:swap;src:url(/fonts/cairo-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1d3e1e">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f7f5ee,#0f1a10);--card:light-dark(#fff,#18261a);--ink:light-dark(#142b15,#eef3ea);--mute:light-dark(#5b6b5c,#a9b8aa);--line:light-dark(#e3e0d6,#2a3b2c);--g:#38783a;--gd:#1d3e1e;--gold:#f3b603;--gold2:#cfa81d;--blue:#386f86;--red:#bf3f2e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -26,6 +35,9 @@ button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 /* top bar */
+.signin{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:var(--gold);color:var(--gd);font-weight:700;text-decoration:none;white-space:nowrap}
+.tools{display:flex;gap:10px;align-items:center}
+
 .top{position:sticky;top:0;z-index:5;background:var(--gd);color:#fff;padding:10px max(5vw,16px)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none}
@@ -136,7 +148,10 @@ footer .g{color:var(--gold)}
       <a href="#privacy"><span class="ar">الخصوصية</span><span class="en">Privacy</span></a>
       <a href="#faq"><span class="ar">أسئلة شائعة</span><span class="en">FAQ</span></a>
     </nav>
-    <button class="lang" id="lang" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
+    <div class="tools">
+      <button class="lang" id="lang" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
+      <a class="signin" href="/login"><span class="ar">الدخول</span><span class="en">Sign in</span></a>
+    </div>
   </div>
 </header>
 
@@ -255,7 +270,7 @@ footer .g{color:var(--gold)}
 <footer class="band" style="padding-block:28px">
   <div class="wrap">
     <span><b class="ar">رحلة العلم</b><b class="en">Rihlat Al-Ilm</b> · rihlat-al-ilm.com</span>
-    <span class="g">support@rihlat-al-ilm.com</span>
+    <span><a class="g" href="/guide/teacher"><span class="ar">دليل المعلمين</span><span class="en">Teachers' guide</span></a> · <span class="g">support@rihlat-al-ilm.com</span></span>
   </div>
 </footer>
 
