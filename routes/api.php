@@ -1,8 +1,96 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\Admin\OverviewController;
+use App\Http\Controllers\Api\Admin\TeacherController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\LegalController;
+use App\Http\Controllers\Api\Student\PortalController;
+use App\Http\Controllers\Api\Teacher\BookController;
+use App\Http\Controllers\Api\Teacher\CertificateController;
+use App\Http\Controllers\Api\Teacher\CourseController;
+use App\Http\Controllers\Api\Teacher\LookupController;
+use App\Http\Controllers\Api\Teacher\PaymentController;
+use App\Http\Controllers\Api\Teacher\SessionController;
+use App\Http\Controllers\Api\Teacher\StatsController;
+use App\Http\Controllers\Api\Teacher\StudentController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+/*
+|--------------------------------------------------------------------------
+| JSON API  (/api/*)
+|--------------------------------------------------------------------------
+| Layering for authenticated routes:
+|   auth:sanctum → (terms-exempt routes) → terms → role → subscription
+| Only logout, /me, locale and the legal endpoints skip the terms gate.
+*/
+
+// ---- Public ---------------------------------------------------------------
+Route::get('legal', [LegalController::class, 'index']);
+Route::get('legal/{slug}', [LegalController::class, 'show'])->whereIn('slug', ['terms', 'privacy']);
+
+Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
+Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+Route::middleware('auth:sanctum')->group(function () {
+
+    // ---- Exempt from the terms gate ---------------------------------------
+    Route::post('auth/logout', [AuthController::class, 'logout']);
+    Route::get('me', [AuthController::class, 'me']);
+    Route::patch('me/locale', [AuthController::class, 'updateLocale']);
+    Route::get('legal-status', [LegalController::class, 'status']);
+    Route::post('legal/accept', [LegalController::class, 'accept']);
+
+    // ---- Everything else requires current terms acceptance -----------------
+    Route::middleware('terms')->group(function () {
+
+        // Student / parent portal (bilingual)
+        Route::prefix('student')
+            ->middleware(['role:student', 'student.subscribed'])
+            ->controller(PortalController::class)
+            ->group(function () {
+                Route::get('dashboard', 'dashboard');
+                Route::get('courses', 'courses');
+                Route::get('books', 'books');
+                Route::get('certificates', 'certificates');
+                Route::get('certificates/{certificate}/download', 'downloadCertificate');
+                Route::get('payments', 'payments');
+            });
+
+        // Teacher panel (English). The super-admin uses the same endpoints and
+        // sees every student; teachers see only their own.
+        Route::prefix('teacher')
+            ->middleware(['locale.en', 'role:teacher,admin', 'teacher.subscribed'])
+            ->group(function () {
+                Route::get('lookups', LookupController::class);
+                Route::get('stats', StatsController::class);
+
+                Route::apiResource('students', StudentController::class);
+                Route::post('students/{student}/sessions', [SessionController::class, 'store']);
+                Route::delete('sessions/{session}', [SessionController::class, 'destroy']);
+
+                Route::get('payments', [PaymentController::class, 'index']);
+                Route::post('students/{student}/payments', [PaymentController::class, 'store']);
+                Route::post('payments/{payment}/confirm', [PaymentController::class, 'confirm']);
+
+                Route::get('certificates', [CertificateController::class, 'index']);
+                Route::post('certificates', [CertificateController::class, 'store']);
+                Route::get('certificates/{certificate}/download', [CertificateController::class, 'download']);
+                Route::delete('certificates/{certificate}', [CertificateController::class, 'destroy']);
+
+                Route::apiResource('courses', CourseController::class)->except('show');
+                Route::apiResource('books', BookController::class)->except('show');
+            });
+
+        // Super-admin only (English): full control of the academy.
+        Route::prefix('admin')
+            ->middleware(['locale.en', 'role:admin'])
+            ->group(function () {
+                Route::get('overview', [OverviewController::class, 'overview']);
+                Route::get('users', [OverviewController::class, 'users']);
+                Route::get('legal-acceptances', [OverviewController::class, 'acceptances']);
+                Route::get('teachers', [TeacherController::class, 'index']);
+                Route::post('teachers', [TeacherController::class, 'store']);
+                Route::patch('teachers/{teacher}/subscription', [TeacherController::class, 'updateSubscription']);
+            });
+    });
+});
