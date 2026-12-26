@@ -19,10 +19,19 @@ class GuideTest extends TestCase
         $this->get('/guide/teacher')->assertOk()->assertSee('Your workflow, start to finish');
     }
 
-    public function test_guide_index_redirects_and_unknown_guide_404s(): void
+    public function test_guide_index_and_staff_alias_redirect(): void
     {
         $this->get('/guide')->assertRedirect('/guide/parent');
-        $this->get('/guide/admin')->assertNotFound();
+        $this->get('/guide/admin')->assertRedirect('/guide/teacher');
+    }
+
+    public function test_misspelled_guide_urls_redirect_to_the_canonical_page(): void
+    {
+        $this->get('/guides/teacher')->assertRedirect('/guide/teacher');
+        $this->get('/Guide/Parent')->assertRedirect('/guide/parent');
+        $this->get('/guide/parents')->assertRedirect('/guide/parent');
+        $this->get('/guide/teachers')->assertRedirect('/guide/teacher');
+        $this->get('/GUIDES')->assertRedirect('/guide/parent');
     }
 
     public function test_spa_still_serves_app_routes(): void
