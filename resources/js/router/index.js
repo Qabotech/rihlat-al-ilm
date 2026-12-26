@@ -81,11 +81,11 @@ router.beforeEach(async (to) => {
 
     // Language: staff panel is English-only; everywhere else uses the
     // parent's saved choice (or the student account's locale).
-    if (isStaffPath(to.path) || (auth.isStaff && to.name === 'accept-terms')) {
+    if (isStaffPath(to.path) || auth.isStaff) {
         applyLocale('en', { persist: false });
     } else if (auth.isStudent) {
         applyLocale(auth.user.locale || storedLocale(), { persist: true });
-    } else if (!auth.isStaff) {
+    } else {
         applyLocale(storedLocale(), { persist: false });
     }
 
