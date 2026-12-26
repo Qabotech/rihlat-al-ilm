@@ -3,6 +3,7 @@ import { useAuthStore } from '../../stores/auth';
 import { formatDate } from '../../i18n';
 import StatusPill from '../../components/StatusPill.vue';
 import LanguageSwitcher from '../../components/LanguageSwitcher.vue';
+import TeacherCodeCard from '../../components/TeacherCodeCard.vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -27,6 +28,7 @@ const docs = ['terms', 'privacy'];
             <StatusPill :status="auth.teacher?.subscription_status || 'inactive'" />
             <p v-if="auth.teacher?.subscription_expires_at" class="muted mt-2">{{ t('staff.profile.validUntil', { date: formatDate(auth.teacher.subscription_expires_at) }) }}</p>
         </section>
+        <TeacherCodeCard v-if="auth.isTeacher" class="md:col-span-2" />
         <section class="card md:col-span-2">
             <h2 class="card-title">{{ t('profile.legal') }}</h2>
             <ul class="space-y-2 text-sm">

@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\Admin\TeacherController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LegalController;
 use App\Http\Controllers\Api\Student\PortalController;
+use App\Http\Controllers\Api\TeacherCodeController;
+use App\Http\Controllers\Api\Teacher\NotificationController;
 use App\Http\Controllers\Api\Teacher\BookController;
 use App\Http\Controllers\Api\Teacher\CertificateController;
 use App\Http\Controllers\Api\Teacher\CourseController;
@@ -30,6 +32,8 @@ Route::get('legal/{slug}', [LegalController::class, 'show'])->whereIn('slug', ['
 
 Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+// Who does this teacher code belong to? (shown on the sign-up form; rate-limited against guessing)
+Route::get('teacher-code/{code}', [TeacherCodeController::class, 'lookup'])->middleware('throttle:20,1');
 
 Route::middleware('auth:sanctum')->group(function () {
 
@@ -42,6 +46,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // ---- Everything else requires current terms acceptance -----------------
     Route::middleware('terms')->group(function () {
+
+        // A signed-in parent whose child has no teacher yet enters a teacher
+        // code (before the plan is active, so no subscription gate).
+        Route::post('student/link-teacher', [TeacherCodeController::class, 'link'])
+            ->middleware(['role:student', 'throttle:20,1']);
 
         // Student / parent portal
         Route::prefix('student')
@@ -62,6 +71,10 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware(['role:teacher,admin', 'teacher.subscribed'])
             ->group(function () {
                 Route::get('lookups', LookupController::class);
+                Route::get('code', [TeacherCodeController::class, 'mine'])->middleware('role:teacher');
+                Route::post('code/regenerate', [TeacherCodeController::class, 'regenerate'])->middleware('role:teacher');
+                Route::get('notifications', [NotificationController::class, 'index']);
+                Route::post('notifications/read', [NotificationController::class, 'read']);
                 Route::get('stats', StatsController::class);
 
                 Route::apiResource('students', StudentController::class);

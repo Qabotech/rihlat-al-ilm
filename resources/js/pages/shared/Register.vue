@@ -4,17 +4,22 @@
 // The button stays disabled until both are ticked — and the server rejects
 // the request anyway if any flag is missing (RegisterRequest).
 import { computed, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '../../stores/auth';
 import FieldError from '../../components/FieldError.vue';
 import LegalLink from '../../components/LegalLink.vue';
+import TeacherCodeField from '../../components/TeacherCodeField.vue';
+import { forgetCode, rememberedCode } from '../../lib/teacherCode';
 
 const { t, locale } = useI18n();
 const auth = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 
 const form = reactive({
+    // Pre-filled from a teacher's QR link (/register?teacher=CODE).
+    teacher_code: (typeof route.query.teacher === 'string' && route.query.teacher) || rememberedCode(),
     name: '', email: '', phone: '', password: '', password_confirmation: '',
     child_name: '', child_dob: '',
     termsPrivacy: false, guardian_consent: false,
@@ -24,7 +29,8 @@ const message = ref('');
 const busy = ref(false);
 // No course picker: the child's teacher enrols them in a course.
 
-const canSubmit = computed(() => form.termsPrivacy && form.guardian_consent && !busy.value);
+const teacher = ref(null);
+const canSubmit = computed(() => form.termsPrivacy && form.guardian_consent && !!teacher.value && !busy.value);
 
 async function submit() {
     if (!canSubmit.value) return;
@@ -33,6 +39,7 @@ async function submit() {
     message.value = '';
     try {
         await auth.register({
+            teacher_code: form.teacher_code,
             name: form.name, email: form.email, phone: form.phone || null,
             password: form.password, password_confirmation: form.password_confirmation,
             child_name: form.child_name, child_dob: form.child_dob,
@@ -41,6 +48,7 @@ async function submit() {
             privacy_accepted: form.termsPrivacy,
             guardian_consent: form.guardian_consent,
         });
+        forgetCode();
         router.replace(auth.homeRoute);
     } catch (e) {
         errors.value = e.fieldErrors || {};
@@ -57,6 +65,12 @@ async function submit() {
         <p class="muted mb-5">{{ t('auth.registerSubtitle') }}</p>
 
         <p v-if="message" class="mb-4 rounded-2xl bg-brick-100 px-4 py-2 text-sm text-brick-700">{{ message }}</p>
+
+        <div class="mb-5 rounded-2xl border-2 border-gold-400 bg-gold-100/50 p-4">
+            <label class="field-label" for="teacher_code">{{ t('teacherCode.label') }}</label>
+            <TeacherCodeField v-model="form.teacher_code" @teacher="teacher = $event" />
+            <FieldError :errors="errors" field="teacher_code" />
+        </div>
 
         <div class="grid gap-4">
             <div>
@@ -122,7 +136,7 @@ async function submit() {
 
         <p class="mt-5 text-center text-sm text-gray-600">
             {{ t('auth.haveAccount') }}
-            <RouterLink :to="{ name: 'login' }" class="inline-flex min-h-[44px] items-center font-semibold text-brand-600 underline decoration-gold-500 underline-offset-4">{{ t('auth.login') }}</RouterLink>
+            <RouterLink :to="{ name: 'login', query: form.teacher_code ? { teacher: form.teacher_code } : {} }" class="inline-flex min-h-[44px] items-center font-semibold text-brand-600 underline decoration-gold-500 underline-offset-4">{{ t('auth.login') }}</RouterLink>
         </p>
     </form>
 </template>

@@ -84,6 +84,7 @@ return [
         'guardian_consent' => 'موافقة ولي الأمر',
         'documents' => 'الوثائق',
         'parent_name' => 'اسم ولي الأمر',
+        'teacher_code' => 'رمز المعلم',
         'current_level' => 'المستوى الحالي',
         'teacher_id' => 'المعلم',
         'held_at' => 'وقت الحصة',

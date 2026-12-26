@@ -107,6 +107,7 @@ class TeacherController extends Controller
             'email' => $t->email,
             'phone' => $t->phone,
             'locale' => $t->locale,
+            'code' => $t->teacherProfile?->code,
             'students_count' => $t->taught_students_count ?? 0,
             'subscription_status' => $t->teacherProfile?->effectiveStatus() ?? 'inactive',
             'subscription_expires_at' => $t->teacherProfile?->subscription_expires_at?->toIso8601String(),

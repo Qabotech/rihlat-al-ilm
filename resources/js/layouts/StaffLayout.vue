@@ -8,6 +8,7 @@ import Icon from '../components/Icon.vue';
 import AppFooter from '../components/AppFooter.vue';
 import TermsBanner from '../components/TermsBanner.vue';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
+import NotificationBell from '../components/NotificationBell.vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -56,6 +57,7 @@ async function logout() {
                 </div>
                 <div class="flex items-center gap-2 sm:gap-3">
                     <span class="hidden text-sm text-white/80 md:inline">{{ auth.user?.name }}</span>
+                    <NotificationBell />
                     <LanguageSwitcher light />
                     <button type="button" class="btn-outline-light btn-sm min-h-[44px]" @click="logout">
                         <Icon name="logout" :size="16" /> <span class="hidden sm:inline">{{ t('common.logout') }}</span>

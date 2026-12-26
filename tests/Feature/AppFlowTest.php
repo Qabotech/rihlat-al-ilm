@@ -128,7 +128,7 @@ class AppFlowTest extends TestCase
     {
         $this->withHeader('X-Locale', 'ar')->postJson('/api/auth/register', [
             'name' => 'Test', 'email' => 'new@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123',
-            'locale' => 'ar', 'child_name' => 'Ali', 'child_dob' => '2016-01-01',
+            'locale' => 'ar', 'child_name' => 'Ali', 'child_dob' => '2016-01-01', 'teacher_code' => 'YUSUF7',
             'terms_accepted' => true, 'privacy_accepted' => true, // guardian_consent missing
         ])->assertStatus(422)
             ->assertJsonValidationErrors('guardian_consent')
@@ -140,8 +140,16 @@ class AppFlowTest extends TestCase
         $this->postJson('/api/auth/register', [
             'name' => 'Test', 'email' => 'new@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123',
             'locale' => 'en', 'child_name' => 'Ali', 'child_dob' => '2016-01-01', 'device_name' => 'test',
+            'teacher_code' => ' yusuf-7 ', // typed loosely: case, spaces and dashes are ignored
             'terms_accepted' => true, 'privacy_accepted' => true, 'guardian_consent' => true,
         ])->assertCreated()->assertJsonStructure(['token']);
+
+        // Linked to the teacher who owns the code, and that teacher is notified.
+        $teacher = User::where('email', 'teacher@rihlat-al-ilm.com')->first();
+        $this->assertSame($teacher->id, User::where('email', 'new@example.com')->first()->student->teacher_id);
+        $note = $teacher->unreadNotifications()->first();
+        $this->assertSame('family_joined', $note->data['kind']);
+        $this->assertSame('Ali', $note->data['child_name']);
 
         $user = User::where('email', 'new@example.com')->first();
         $this->assertEqualsCanonicalizing(
@@ -336,5 +344,86 @@ class AppFlowTest extends TestCase
         $this->postJson('/api/admin/teachers', ['name' => 'X', 'email' => 'x@example.com', 'password' => 'password123', 'subscription_status' => 'active'])->assertForbidden();
         $this->patchJson("/api/admin/teachers/{$other->id}", ['name' => 'X', 'email' => 'x@example.com', 'locale' => 'ar'])->assertForbidden();
         $this->deleteJson("/api/admin/teachers/{$other->id}")->assertForbidden();
+    }
+
+    // ---- Teacher codes & notifications -------------------------------------
+
+    private function registerPayload(array $over = []): array
+    {
+        return array_merge([
+            'name' => 'Test', 'email' => 'new@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123',
+            'locale' => 'ar', 'child_name' => 'Ali', 'child_dob' => '2016-01-01', 'teacher_code' => 'YUSUF7',
+            'terms_accepted' => true, 'privacy_accepted' => true, 'guardian_consent' => true,
+        ], $over);
+    }
+
+    public function test_register_requires_a_valid_teacher_code(): void
+    {
+        $this->withHeader('X-Locale', 'ar')->postJson('/api/auth/register', $this->registerPayload(['teacher_code' => 'NOPE99']))
+            ->assertStatus(422)->assertJsonPath('errors.teacher_code.0', __('messages.teacher_code_invalid', [], 'ar'));
+        $this->postJson('/api/auth/register', $this->registerPayload(['teacher_code' => '']))
+            ->assertStatus(422)->assertJsonValidationErrors('teacher_code');
+        $this->assertNull(User::where('email', 'new@example.com')->first());
+    }
+
+    public function test_code_lookup_shows_the_teacher_name(): void
+    {
+        $this->getJson('/api/teacher-code/yusuf7')->assertOk()->assertJsonPath('teacher.name', 'Ustadh Yusuf')->assertJsonPath('code', 'YUSUF7');
+        $this->getJson('/api/teacher-code/ZZZZZZ')->assertNotFound();
+    }
+
+    public function test_parent_without_teacher_links_by_code_and_teacher_is_notified(): void
+    {
+        $parent = User::factory()->create(['email' => 'unlinked@example.com', 'locale' => 'en']);
+        $student = $parent->student()->create(['child_name' => 'Zaid', 'current_level' => 1]);
+        $student->subscriptions()->create(['status' => 'pending', 'amount' => 0]);
+        app(\App\Services\LegalService::class)->recordAcceptance($parent, ['terms', 'privacy', 'guardian_consent'], request());
+        Sanctum::actingAs($parent);
+
+        $this->getJson('/api/me')->assertJsonPath('student.has_teacher', false);
+        $this->postJson('/api/student/link-teacher', ['teacher_code' => 'MARYM3'])->assertOk()->assertJsonPath('teacher_name', 'Ustadha Maryam');
+        $maryam = User::where('email', 'expired.teacher@rihlat-al-ilm.com')->first();
+        $this->assertSame($maryam->id, $student->fresh()->teacher_id);
+        $this->assertSame(1, $maryam->unreadNotifications()->count());
+
+        // Already linked: only the admin can change the teacher.
+        $this->postJson('/api/student/link-teacher', ['teacher_code' => 'YUSUF7'])->assertStatus(409);
+        $this->assertSame($maryam->id, $student->fresh()->teacher_id);
+    }
+
+    public function test_teacher_sees_and_reads_notifications(): void
+    {
+        $this->postJson('/api/auth/register', $this->registerPayload(['device_name' => 't']))->assertCreated();
+        $this->as('teacher@rihlat-al-ilm.com');
+
+        $res = $this->getJson('/api/teacher/notifications')->assertOk()->assertJsonPath('unread', 1)
+            ->assertJsonPath('notifications.0.data.child_name', 'Ali');
+        $id = $res->json('notifications.0.id');
+        $this->postJson('/api/teacher/notifications/read', ['id' => $id])->assertOk()->assertJsonPath('unread', 0);
+
+        // Other teachers don't get it.
+        $this->as('expired.teacher@rihlat-al-ilm.com');
+        $this->assertSame(0, User::where('email', 'expired.teacher@rihlat-al-ilm.com')->first()->notifications()->count());
+    }
+
+    public function test_teacher_gets_code_and_regenerating_retires_the_old_one(): void
+    {
+        $this->as('teacher@rihlat-al-ilm.com');
+        $this->getJson('/api/me')->assertJsonPath('teacher.code', 'YUSUF7');
+        $this->getJson('/api/teacher/code')->assertOk()->assertJsonPath('code', 'YUSUF7')
+            ->assertJsonPath('join_url', rtrim(config('app.url'), '/').'/register?teacher=YUSUF7');
+
+        $new = $this->postJson('/api/teacher/code/regenerate')->assertOk()->json('code');
+        $this->assertMatchesRegularExpression('/^[A-HJ-NP-Z2-9]{6}$/', $new);
+        $this->getJson('/api/teacher-code/YUSUF7')->assertNotFound();
+        $this->getJson("/api/teacher-code/{$new}")->assertOk();
+    }
+
+    public function test_new_teachers_get_a_code_automatically(): void
+    {
+        $this->as('admin@rihlat-al-ilm.com');
+        $res = $this->postJson('/api/admin/teachers', ['name' => 'New T', 'email' => 'nt@example.com', 'password' => 'password123', 'subscription_status' => 'active'])
+            ->assertCreated();
+        $this->assertMatchesRegularExpression('/^[A-HJ-NP-Z2-9]{6}$/', $res->json('teacher.code'));
     }
 }

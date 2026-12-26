@@ -1,6 +1,7 @@
 // Routes + guards. Server middleware is the real enforcement; these guards
 // only make the UI land on the right screen first time.
 import { createRouter, createWebHistory } from 'vue-router';
+import { rememberCode } from '../lib/teacherCode';
 import { useAuthStore } from '../stores/auth';
 import { onApiEvent } from '../lib/api';
 import { applyLocale, storedLocale } from '../i18n';
@@ -74,6 +75,9 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
+    // QR links carry ?teacher=CODE; keep it for the sign-up / waiting screen.
+    if (typeof to.query.teacher === 'string') rememberCode(to.query.teacher);
+
     const auth = useAuthStore();
     if (!auth.loaded) await auth.fetchMe();
 

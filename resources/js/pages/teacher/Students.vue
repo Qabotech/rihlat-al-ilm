@@ -10,6 +10,7 @@ import Modal from '../../components/Modal.vue';
 import Spinner from '../../components/Spinner.vue';
 import StatusPill from '../../components/StatusPill.vue';
 import FieldError from '../../components/FieldError.vue';
+import TeacherCodeCard from '../../components/TeacherCodeCard.vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -71,6 +72,8 @@ const totalPaid = computed(() => students.value.reduce((s, x) => s + (x.paid_tot
         </div>
         <button type="button" class="btn-gold" @click="showCreate = true"><Icon name="plus" :size="18" /> {{ t('staff.students.new') }}</button>
     </div>
+
+    <TeacherCodeCard v-if="auth.isTeacher" compact class="mb-5" />
 
     <div class="card mb-5 flex flex-wrap gap-3">
         <input v-model="filter.q" class="input max-w-xs" :placeholder="t('staff.students.searchPh')" @keyup.enter="load" />

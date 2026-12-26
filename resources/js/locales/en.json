@@ -414,5 +414,34 @@
       "intro": "Every acceptance of the Terms, Privacy Policy and guardian consent, with IP address and browser. Records are append-only and cannot be edited or deleted from the app.",
       "deletedUser": "(deleted user)"
     }
+  },
+  "teacherCode": {
+    "label": "Teacher code",
+    "hint": "Ask your child's teacher for their code, or scan their QR code.",
+    "found": "Teacher: {name}",
+    "notFound": "This code was not found. Check it with your child's teacher.",
+    "joining": "You're joining the class of {name}",
+    "joiningHint": "New parent? Create your account — the teacher code is already filled in. Already have an account? Sign in below.",
+    "pendingIntro": "Enter your child's teacher code so they can activate your plan.",
+    "link": "Send to the teacher",
+    "yourTeacher": "Your teacher {name} has been notified.",
+    "title": "Your teacher code",
+    "intro": "Give this code or QR code to parents. When they sign up with it, their child is linked to you and you get a notification to activate the plan.",
+    "copyCode": "Copy code",
+    "copyLink": "Copy sign-up link",
+    "showQr": "Show QR code",
+    "download": "Download QR",
+    "print": "Print",
+    "regenerate": "New code",
+    "regenerateConfirm": "Create a new code? The old code and any printed QR codes will stop working.",
+    "printLine": "Scan to sign up and join my class on Rihlat Al-Ilm",
+    "qrAlt": "QR code for teacher code {code}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "empty": "No notifications yet.",
+    "familyJoined": "{parent} joined with your code for {child}",
+    "familyJoinedHint": "Record and confirm their payment to activate the plan."
   }
 }

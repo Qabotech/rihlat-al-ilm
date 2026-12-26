@@ -127,7 +127,7 @@ async function copyHandover() {
                 <tbody>
                     <tr v-for="tc in teachers" :key="tc.id">
                         <td class="font-semibold text-brand-700">{{ tc.name }}<div class="text-xs font-normal text-gray-400">{{ tc.locale === 'en' ? t('staff.common.english') : t('staff.common.arabic') }}</div></td>
-                        <td class="text-gray-600" dir="ltr">{{ tc.email }}</td>
+                        <td class="text-gray-600" dir="ltr">{{ tc.email }}<div v-if="tc.code" class="font-mono text-xs font-bold tracking-widest text-brand-600">{{ tc.code }}</div></td>
                         <td>{{ tc.students_count }}</td>
                         <td><StatusPill :status="tc.subscription_status" /></td>
                         <td>{{ tc.subscription_expires_at ? formatDate(tc.subscription_expires_at) : '—' }}</td>

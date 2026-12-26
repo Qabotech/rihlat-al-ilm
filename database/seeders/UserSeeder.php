@@ -11,12 +11,13 @@ use Illuminate\Database\Seeder;
  * Demo accounts (password for all: "password").
  *
  *   admin@rihlat-al-ilm.com           super-admin, sees & controls everything, English panel
- *   teacher@rihlat-al-ilm.com         teacher, ACTIVE subscription, Arabic panel
- *   expired.teacher@rihlat-al-ilm.com teacher, EXPIRED subscription (locked)
+ *   teacher@rihlat-al-ilm.com         teacher, ACTIVE subscription, Arabic panel, join code YUSUF7
+ *   expired.teacher@rihlat-al-ilm.com teacher, EXPIRED subscription (locked), join code MARYM3
  *   parent.ar@rihlat-al-ilm.com       parent, ACTIVE subscription, Arabic
  *   parent.en@rihlat-al-ilm.com       parent, PENDING subscription, English
  *   fresh@rihlat-al-ilm.com           parent, active, has NEVER accepted terms
  *   outdated@rihlat-al-ilm.com        parent, active, accepted an OLDER terms version
+ *   unlinked@rihlat-al-ilm.com        parent, pending, NO teacher yet (enters a teacher code)
  */
 class UserSeeder extends Seeder
 {
@@ -28,10 +29,10 @@ class UserSeeder extends Seeder
         $admin = User::factory()->admin()->create(['name' => 'Academy Admin', 'email' => 'admin@rihlat-al-ilm.com', 'locale' => 'en']);
 
         $teacher = User::factory()->teacher()->create(['name' => 'Ustadh Yusuf', 'email' => 'teacher@rihlat-al-ilm.com', 'locale' => 'ar']);
-        $teacher->teacherProfile()->create(['subscription_status' => 'active', 'subscription_expires_at' => now()->addYear()]);
+        $teacher->teacherProfile()->create(['code' => 'YUSUF7', 'subscription_status' => 'active', 'subscription_expires_at' => now()->addYear()]);
 
         $expired = User::factory()->teacher()->create(['name' => 'Ustadha Maryam', 'email' => 'expired.teacher@rihlat-al-ilm.com', 'locale' => 'en']);
-        $expired->teacherProfile()->create(['subscription_status' => 'expired', 'subscription_expires_at' => now()->subMonth()]);
+        $expired->teacherProfile()->create(['code' => 'MARYM3', 'subscription_status' => 'expired', 'subscription_expires_at' => now()->subMonth()]);
 
         $current = ['terms' => '2025-06-01', 'privacy' => '2025-06-01', 'guardian_consent' => '2025-06-01'];
 
@@ -67,6 +68,13 @@ class UserSeeder extends Seeder
         $s5 = $p5->student()->create(['teacher_id' => $expired->id, 'course_id' => $quran->id, 'child_name' => 'Layla', 'child_dob' => '2016-11-11', 'current_level' => 1]);
         $s5->subscriptions()->create(['status' => 'expired', 'start_at' => now()->subMonths(6), 'end_at' => now()->subMonths(3), 'amount' => 300]);
         $this->accept($p5, $current, now()->subMonths(6));
+
+        // A parent whose child has no teacher yet: on the waiting screen they
+        // enter (or scan) a teacher code, e.g. YUSUF7, to link and notify them.
+        $p6 = User::factory()->create(['name' => 'Nadia Karim', 'email' => 'unlinked@rihlat-al-ilm.com', 'locale' => 'en']);
+        $s6 = $p6->student()->create(['child_name' => 'Zaid', 'child_dob' => '2017-02-14', 'current_level' => 1]);
+        $s6->subscriptions()->create(['status' => 'pending', 'amount' => 0]);
+        $this->accept($p6, $current, now()->subDays(3));
     }
 
     /** Seed acceptance rows (append-only model; IP/UA marked as seed data). */

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\TeacherCode;
 use Illuminate\Validation\Rules\Password;
 
 /**
@@ -21,6 +22,7 @@ class RegisterRequest extends FormRequest
         $minAge = (int) config('legal.minimum_account_holder_age', 18);
 
         return [
+            'teacher_code' => ['required', 'string', 'max:20', new TeacherCode],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:190', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],

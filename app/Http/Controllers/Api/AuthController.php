@@ -10,6 +10,8 @@ use App\Http\Resources\SubscriptionResource;
 use App\Http\Resources\UserResource;
 use App\Models\LegalAcceptance;
 use App\Models\User;
+use App\Models\TeacherProfile;
+use App\Notifications\FamilyJoined;
 use App\Services\LegalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,8 +32,9 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): JsonResponse
     {
         $data = $request->validated();
+        $teacher = TeacherProfile::teacherForCode($data['teacher_code']);
 
-        $user = DB::transaction(function () use ($data, $request) {
+        $user = DB::transaction(function () use ($data, $request, $teacher) {
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
@@ -41,8 +44,9 @@ class AuthController extends Controller
                 'role' => User::ROLE_STUDENT,
             ]);
 
-            // Teacher is assigned later by the academy admin.
+            // The child is linked to the teacher whose code the parent entered.
             $student = $user->student()->create([
+                'teacher_id' => $teacher->id,
                 'child_name' => $data['child_name'],
                 'child_dob' => $data['child_dob'],
                 'course_id' => $data['course_id'] ?? null,
@@ -55,6 +59,9 @@ class AuthController extends Controller
 
             return $user;
         });
+
+        // Tell the teacher a new family is waiting for their plan to be activated.
+        $teacher->notify(new FamilyJoined($user->student));
 
         return response()->json(
             ['message' => __('messages.registered')] + $this->startSession($request, $user),
@@ -153,6 +160,7 @@ class AuthController extends Controller
                 'subscription_status' => $s->subscriptionStatus(),
                 'subscription' => $s->latestSubscription ? new SubscriptionResource($s->latestSubscription) : null,
                 'teacher_name' => $s->teacher?->name,
+                'has_teacher' => $s->teacher_id !== null,
             ] : null;
         }
 
@@ -161,6 +169,7 @@ class AuthController extends Controller
             $payload['teacher'] = [
                 'subscription_status' => $p?->effectiveStatus() ?? 'inactive',
                 'subscription_expires_at' => $p?->subscription_expires_at?->toIso8601String(),
+                'code' => $p?->code,
             ];
         }
 

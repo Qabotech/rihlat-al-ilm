@@ -56,8 +56,9 @@ and locale handling.
 | Email | What it demonstrates |
 |---|---|
 | `admin@rihlat-al-ilm.com` | Super-admin: overview, teachers, all users, legal audit, and every teacher page across all students, panel in **English** |
-| `teacher@rihlat-al-ilm.com` | Teacher with an **active** subscription, owns 4 students, panel in **Arabic** |
-| `expired.teacher@rihlat-al-ilm.com` | Teacher with an **expired** subscription, sees the **locked** screen |
+| `teacher@rihlat-al-ilm.com` | Teacher with an **active** subscription, owns 4 students, panel in **Arabic**, join code **`YUSUF7`** |
+| `expired.teacher@rihlat-al-ilm.com` | Teacher with an **expired** subscription, sees the **locked** screen (join code `MARYM3`) |
+| `unlinked@rihlat-al-ilm.com` | Parent, **pending**, **no teacher yet**: the waiting screen asks for a teacher code |
 | `parent.ar@rihlat-al-ilm.com` | Parent, **active**, **Arabic** (RTL), with sessions, a payment and a certificate PDF |
 | `parent.en@rihlat-al-ilm.com` | Parent, **pending** subscription, **English**, sees the pending screen (an unconfirmed payment is waiting) |
 | `fresh@rihlat-al-ilm.com` | Has **never accepted** any document, so the gate asks for terms + privacy + guardian consent |
@@ -122,6 +123,14 @@ public/fonts/                           self-hosted woff2 (Cairo, Inter)
 storage/app/certificates/               generated PDFs ("certificates" disk, never public)
 tests/Feature/AppFlowTest.php
 ```
+
+### Teacher codes, QR sign-up and notifications
+
+* Every teacher has a unique 6-character **join code** (`teacher_profiles.code`), shown with a **QR code** on *My students* and *Profile*. Teachers can copy the sign-up link, download or print the QR, and create a new code; the old code then stops working.
+* The QR encodes `APP_URL/register?teacher=CODE`, so **set `APP_URL` to the real domain** in production. Opening it fills in the code on the sign-up form, which checks it live and shows the teacher's name. If the parent goes through the login page instead, it shows who they are joining.
+* **Sign-up requires a valid teacher code.** The child is linked to that teacher, and the teacher gets an in-app **notification** (the bell in the panel; Laravel database notifications). Opening it goes to the student, where the teacher records and confirms the payment to activate the plan.
+* A signed-in parent whose child has **no teacher** enters (or scans) a code on the waiting screen (`POST /api/student/link-teacher`), and the teacher is notified. Once linked, only the admin can move the child.
+* Codes ignore case, spaces and dashes. The public lookup `GET /api/teacher-code/{code}` is rate-limited.
 
 ### Help guides
 

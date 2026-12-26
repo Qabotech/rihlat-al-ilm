@@ -25,6 +25,7 @@ const paths = {
     menu: 'M4 7h16M4 12h16M4 17h16',
     x: 'M6 6l12 12M18 6L6 18',
     calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+    bell: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0',
     doc: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
     trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
     edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
