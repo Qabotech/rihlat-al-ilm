@@ -21,7 +21,7 @@ const auth = useAuthStore();
 const router = useRouter();
 
 const data = ref(null);
-const lookups = ref({ courses: [], teachers: [], currency: 'SAR', default_months: 3 });
+const lookups = ref({ courses: [], teachers: [], currency: 'EUR', default_months: 3 });
 const loading = ref(true);
 const errors = ref({});
 const busy = ref(false);

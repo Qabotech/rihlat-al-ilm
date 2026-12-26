@@ -149,7 +149,7 @@ All rules are enforced **on the server**. The Vue guards only send the user to t
 * **Choosing the language**: the switcher writes `localStorage["rihlat.locale"]` and, for a signed-in parent, `PATCH /api/me/locale`, which saves `users.locale`. After sign-in, the account's locale wins, so the choice survives logout and login on any device.
 * **Server locale**: `SetLocale` uses `users.locale` for parents, `en` for staff, and the `X-Locale` header (sent by the SPA) for guests. It also sets `Carbon::setLocale()` and returns a `Content-Language` header. Validation errors therefore come back in the user's language.
 * **Numerals**: Western (Latin) digits are used in both languages, via `Intl` with `ar-u-nu-latn`. To show Arabic-Indic digits instead, change `intlLocale()` in `resources/js/i18n.js`.
-* **Currency**: set `ACADEMY_CURRENCY` in `.env`. The default is `SAR`, a placeholder; set your own.
+* **Currency**: euro (`EUR`) by default. To change it, set `ACADEMY_CURRENCY` in `.env` to another ISO code; amounts are formatted per language (`€300.00` in English, `300.00 €` in Arabic).
 
 ### How to add a string
 

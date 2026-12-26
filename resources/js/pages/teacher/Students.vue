@@ -16,7 +16,7 @@ const { t } = useI18n();
 
 const auth = useAuthStore();
 const students = ref([]);
-const lookups = ref({ courses: [], teachers: [], currency: 'SAR' });
+const lookups = ref({ courses: [], teachers: [], currency: 'EUR' });
 const loading = ref(true);
 const filter = reactive({ q: '', teacher_id: '' });
 

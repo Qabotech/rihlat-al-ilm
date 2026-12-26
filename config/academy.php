@@ -8,7 +8,7 @@ return [
     'privacy_email' => 'privacy@rihlat-al-ilm.com',
     'tagline_en' => "Follow your child's journey, step by step",
     'tagline_ar' => 'تابع رحلة طفلك خطوة بخطوة',
-    'currency' => env('ACADEMY_CURRENCY', 'SAR'),
+    'currency' => env('ACADEMY_CURRENCY', 'EUR'),
     // Default subscription period (months) offered when confirming a payment.
     'default_subscription_months' => 3,
 ];

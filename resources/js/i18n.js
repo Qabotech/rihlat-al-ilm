@@ -57,7 +57,7 @@ export function formatDate(value, opts = { year: 'numeric', month: 'long', day: 
     return new Intl.DateTimeFormat(intlLocale(), opts).format(new Date(value));
 }
 
-export function formatMoney(amount, currency = 'SAR') {
+export function formatMoney(amount, currency = 'EUR') {
     try {
         return new Intl.NumberFormat(intlLocale(), { style: 'currency', currency }).format(amount ?? 0);
     } catch (_) {
