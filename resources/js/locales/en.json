@@ -145,7 +145,8 @@
     "account": "Account",
     "child": "Child",
     "legal": "Legal documents",
-    "languageHint": "Your choice is saved on this device and on your account."
+    "languageHint": "Your choice is saved on this device and on your account.",
+    "timezone": "Time zone: {tz} (from this device). Dates and times are shown in it."
   },
   "footer": {
     "rights": "© {year} Rihlat Al-Ilm",

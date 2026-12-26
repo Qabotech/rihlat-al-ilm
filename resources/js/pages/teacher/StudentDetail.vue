@@ -29,7 +29,11 @@ const modal = ref(null); // 'edit' | 'session' | 'payment' | 'confirm' | 'certif
 const receipt = ref(null); // payment confirmation screen data
 
 const langName = (x) => (x === 'ar' ? t('staff.common.arabic') : t('staff.common.english'));
-const today = () => new Date().toISOString().slice(0, 16);
+// Now, in this device's local time, for datetime-local inputs (toISOString would give UTC).
+const today = () => {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
 const edit = reactive({ child_name: '', child_dob: '', course_id: '', current_level: 1, phone: '', teacher_id: '' });
 const session = reactive({ course_id: '', held_at: today(), notes: '' });
 const payment = reactive({ amount: '', paid_at: today(), note: '', confirm: true, months: 3 });

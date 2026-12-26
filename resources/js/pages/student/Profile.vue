@@ -1,4 +1,5 @@
 <script setup>
+import { deviceTimezone } from '../../lib/api';
 // Profile: account, child, language switcher, and the "Accepted on <date> —
 // version <x>" line per legal document.
 import { useRouter } from 'vue-router';
@@ -28,6 +29,7 @@ async function logout() {
             <p class="font-semibold">{{ auth.user?.name }}</p>
             <p class="muted" dir="ltr">{{ auth.user?.email }}</p>
             <p v-if="auth.user?.phone" class="muted" dir="ltr">{{ auth.user.phone }}</p>
+            <p class="mt-2 flex items-center gap-1 text-sm text-gray-600"><Icon name="clock" :size="16" /> {{ t('profile.timezone', { tz: deviceTimezone() || auth.user?.timezone || 'UTC' }) }}</p>
             <div class="mt-4 border-t pt-4">
                 <p class="field-label">{{ t('common.language') }}</p>
                 <LanguageSwitcher />

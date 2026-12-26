@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Timezone;
 use App\Models\Payment;
 use App\Models\Student;
 use App\Models\User;
@@ -36,9 +37,10 @@ class StatsService
             'level_distribution' => $students->countBy('current_level')->sortKeys()
                 ->map(fn ($count, $level) => ['level' => (int) $level, 'count' => $count])->values(),
             'revenue_by_month' => Payment::whereIn('student_id', $ids)->whereNotNull('confirmed_at')
-                ->where('paid_at', '>=', now()->subMonths(11)->startOfMonth())
+                // Months are counted in the viewer's time zone.
+                ->where('paid_at', '>=', now(Timezone::current())->subMonths(11)->startOfMonth()->utc())
                 ->get(['amount', 'paid_at'])
-                ->groupBy(fn ($p) => $p->paid_at->format('Y-m'))
+                ->groupBy(fn ($p) => Timezone::local($p->paid_at)->format('Y-m'))
                 ->map(fn ($g, $month) => ['month' => $month, 'amount' => round((float) $g->sum('amount'), 2)])
                 ->sortKeys()->values(),
             'students' => $students->map(fn (Student $s) => [

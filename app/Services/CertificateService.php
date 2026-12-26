@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Timezone;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Student;
@@ -40,7 +41,7 @@ class CertificateService
     /** (Re)generate the PDF file and store its path. */
     public function render(Certificate $certificate): string
     {
-        $certificate->loadMissing('student', 'course', 'issuedBy');
+        $certificate->loadMissing('student.user', 'course', 'issuedBy');
         $locale = $certificate->locale === 'en' ? 'en' : 'ar';
         $rtl = $locale === 'ar';
 
@@ -48,7 +49,10 @@ class CertificateService
         $t = fn (string $key, array $replace = []) => $this->line(__("certificate.{$key}", $replace, $locale), $rtl);
 
         $level = $certificate->course->levels()->where('level_number', $certificate->level)->first();
-        $date = $certificate->issued_at->copy()->locale($locale)->translatedFormat('j F Y');
+        // The issue date as the family sees it: in the parent's time zone,
+        // else the issuing teacher's.
+        $tz = $certificate->student->user?->timezone;
+        $date = Timezone::local($certificate->issued_at, Timezone::isValid($tz) ? $tz : null)->locale($locale)->translatedFormat('j F Y');
 
         $meta = array_values(array_filter([
             $t('issued_on', ['date' => $date]),

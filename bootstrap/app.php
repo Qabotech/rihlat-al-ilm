@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureStudentSubscribed;
 use App\Http\Middleware\EnsureTeacherSubscribed;
 use App\Http\Middleware\EnsureTermsAccepted;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\SetTimezone;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -29,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Locale for every API request (runs after the session is started).
         $middleware->appendToGroup('api', SetLocale::class);
+        // Display time zone from the device (dates stay stored in UTC).
+        $middleware->appendToGroup('api', SetTimezone::class);
 
         $middleware->alias([
             'role' => EnsureRole::class,

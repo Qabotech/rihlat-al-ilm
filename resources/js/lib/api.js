@@ -29,11 +29,23 @@ export function setToken(token) {
     } catch (_) { /* ignore */ }
 }
 
+/** The IANA time zone of this device, e.g. "Europe/Berlin". */
+export function deviceTimezone() {
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+    } catch (_) {
+        return null;
+    }
+}
+
 /** True when running inside the native wrapper (it sets this flag). */
 export const isNativeShell = () => Boolean(window.RihlatNative || window.RIHLAT_TOKEN);
 
 api.interceptors.request.use((config) => {
     config.headers['X-Locale'] = i18n.global.locale.value;
+    // The device's time zone: the server reads typed times and writes dates in it.
+    const tz = deviceTimezone();
+    if (tz) config.headers['X-Timezone'] = tz;
     const token = getToken();
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;

@@ -1,4 +1,6 @@
 <script setup>
+import Icon from '../../components/Icon.vue';
+import { deviceTimezone } from '../../lib/api';
 import { useAuthStore } from '../../stores/auth';
 import { formatDate } from '../../i18n';
 import StatusPill from '../../components/StatusPill.vue';
@@ -19,6 +21,7 @@ const docs = ['terms', 'privacy'];
             <h2 class="card-title">{{ t('profile.account') }}</h2>
             <p class="font-semibold">{{ auth.user?.name }}</p>
             <p class="muted">{{ auth.user?.email }}</p>
+            <p class="mt-2 flex items-center gap-1 text-sm text-gray-600"><Icon name="clock" :size="16" /> {{ t('profile.timezone', { tz: deviceTimezone() || auth.user?.timezone || 'UTC' }) }}</p>
             <p class="mt-2 text-sm">{{ t('staff.profile.role') }} <b>{{ t(`staff.common.roles.${auth.user?.role}`) }}</b></p>
             <p class="mt-3 text-xs text-gray-500">{{ t('staff.profile.languageHint') }}</p>
             <LanguageSwitcher class="mt-2" />

@@ -17,6 +17,7 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'role' => $this->role,
             'locale' => $this->effectiveLocale(),
+            'timezone' => $this->timezone,
         ];
     }
 }

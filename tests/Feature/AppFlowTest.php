@@ -547,4 +547,34 @@ class AppFlowTest extends TestCase
         $this->assertTrue($ahmad->sessions()->get()->every(fn ($s) => $s->course_id === $own->id));
         $this->assertTrue($ahmad->certificates()->get()->every(fn ($c) => $c->course_id === $own->id));
     }
+
+    public function test_times_follow_the_device_time_zone_and_are_stored_in_utc(): void
+    {
+        $teacher = $this->as('teacher@rihlat-al-ilm.com');
+        $ahmad = Student::where('child_name', 'أحمد')->first();
+
+        // 18:30 typed on a device in Berlin (UTC+1 in December) is 17:30 UTC.
+        $this->withHeader('X-Timezone', 'Europe/Berlin')
+            ->postJson("/api/teacher/students/{$ahmad->id}/sessions", ['course_id' => $ahmad->course_id, 'held_at' => '2025-12-20T18:30'])
+            ->assertCreated()->assertJsonPath('session.held_at', '2025-12-20T17:30:00+00:00');
+        $this->assertSame('Europe/Berlin', $teacher->fresh()->timezone);
+
+        // A time that already carries an offset is kept as that instant.
+        $this->withHeader('X-Timezone', 'Asia/Tokyo')
+            ->postJson("/api/teacher/students/{$ahmad->id}/payments", ['amount' => 50, 'paid_at' => '2025-12-21T09:00:00+03:00'])
+            ->assertCreated()->assertJsonPath('payment.paid_at', '2025-12-21T06:00:00+00:00');
+        $this->assertSame('Asia/Tokyo', $teacher->fresh()->timezone);
+
+        // Unknown zones are ignored; the saved one stays.
+        $this->withHeader('X-Timezone', 'Mars/Olympus')->getJson('/api/me')->assertOk()->assertJsonPath('user.timezone', 'Asia/Tokyo');
+    }
+
+    public function test_certificate_date_uses_the_parents_time_zone(): void
+    {
+        $ahmad = Student::where('child_name', 'أحمد')->with('user')->first();
+        $ahmad->user->forceFill(['timezone' => 'Pacific/Auckland'])->save();
+        $cert = $ahmad->certificates()->first();
+        $cert->update(['issued_at' => '2025-12-31 12:00:00']); // already 1 January in Auckland
+        $this->assertSame('1 January 2026', \App\Support\Timezone::local($cert->fresh()->issued_at, 'Pacific/Auckland')->format('j F Y'));
+    }
 }

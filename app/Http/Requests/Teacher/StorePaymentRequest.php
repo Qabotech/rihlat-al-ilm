@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Teacher;
 
+use App\Support\Timezone;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePaymentRequest extends FormRequest
@@ -22,5 +23,18 @@ class StorePaymentRequest extends FormRequest
             // … for this many months.
             'months' => ['required_if:confirm,true', 'nullable', 'integer', 'min:1', 'max:24'],
         ];
+    }
+
+    /** The teacher typed their local time: store it in UTC. */
+    protected function prepareForValidation(): void
+    {
+        $value = $this->input('paid_at');
+        if (is_string($value) && $value !== '') {
+            try {
+                $this->merge(['paid_at' => Timezone::toUtc($value)]);
+            } catch (\Throwable) {
+                // Left as is: the date rule reports it.
+            }
+        }
     }
 }
