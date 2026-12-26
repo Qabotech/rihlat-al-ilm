@@ -1,0 +1,18 @@
+<?php
+
+// API messages returned to the student/parent app (and staff, in English).
+return [
+    'unauthenticated' => 'Please sign in to continue.',
+    'forbidden' => 'You are not allowed to do that.',
+    'not_found' => 'Not found.',
+    'subscription_pending' => 'Your child\'s subscription is awaiting confirmation by the academy.',
+    'subscription_expired' => 'Your child\'s subscription has expired. Please contact the academy to renew.',
+    'teacher_subscription_inactive' => 'Your teacher subscription is not active. Please contact the academy administrator.',
+    'terms_outdated' => 'Please review and accept the latest Terms of Service and Privacy Policy to continue.',
+    'terms_accepted' => 'Thank you. Your acceptance has been recorded.',
+    'registered' => 'Your account has been created. The academy will confirm your subscription.',
+    'logged_out' => 'You have been signed out.',
+    'locale_updated' => 'Language updated.',
+    'certificate_missing' => 'The certificate file is not available.',
+    'no_student_profile' => 'No child profile is linked to this account.',
+];
