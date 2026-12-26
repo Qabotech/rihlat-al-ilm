@@ -526,4 +526,25 @@ class AppFlowTest extends TestCase
         $this->deleteJson("/api/admin/teachers/{$maryam->id}")->assertOk();
         $this->assertTrue(\App\Models\Course::whereIn('id', $ids)->get()->every(fn ($c) => $c->teacher_id === null && ! $c->is_available));
     }
+
+    public function test_existing_students_on_catalogue_courses_move_to_their_teachers_copy(): void
+    {
+        $catalogueQuran = \App\Models\Course::catalogue()->orderBy('id')->first();
+        $ahmad = Student::where('child_name', 'أحمد')->first();
+        // Simulate data from before ownership: Ahmad, his lessons and certificate on the catalogue course.
+        $ahmad->update(['course_id' => $catalogueQuran->id]);
+        $ahmad->sessions()->update(['course_id' => $catalogueQuran->id]);
+        $ahmad->certificates()->update(['course_id' => $catalogueQuran->id]);
+
+        $this->artisan('catalogue:assign-existing')->assertSuccessful();
+        $this->artisan('catalogue:assign-existing')->assertSuccessful(); // safe to repeat
+
+        $ahmad->refresh();
+        $own = \App\Models\Course::find($ahmad->course_id);
+        $this->assertSame($ahmad->teacher_id, $own->teacher_id);
+        $this->assertSame($catalogueQuran->id, $own->source_course_id);
+        $this->assertSame(1, \App\Models\Course::where('teacher_id', $ahmad->teacher_id)->where('source_course_id', $catalogueQuran->id)->count());
+        $this->assertTrue($ahmad->sessions()->get()->every(fn ($s) => $s->course_id === $own->id));
+        $this->assertTrue($ahmad->certificates()->get()->every(fn ($c) => $c->course_id === $own->id));
+    }
 }
