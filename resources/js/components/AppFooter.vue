@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import Logo from './Logo.vue';
 
 defineProps({ staff: { type: Boolean, default: false } });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const year = new Date().getFullYear();
 </script>
 
@@ -24,7 +24,7 @@ const year = new Date().getFullYear();
                     {{ t('legal.privacy') }}
                 </RouterLink>
                 <!-- Server-rendered help guide (plain link, not a SPA route) -->
-                <a :href="staff ? '/guide/teacher' : '/guide/parent'" class="inline-flex min-h-[44px] items-center text-gold-400 hover:text-gold-300">
+                <a :href="`/guide/${staff ? 'teacher' : 'parent'}?lang=${locale}`" class="inline-flex min-h-[44px] items-center text-gold-400 hover:text-gold-300">
                     {{ staff ? t('footer.teacherGuide') : t('footer.guide') }}
                 </a>
                 <span class="text-white/70">{{ t('footer.rights', { year }) }}</span>

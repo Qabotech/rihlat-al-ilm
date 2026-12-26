@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rihlat Al-Ilm for teachers</title>
-<meta name="claude:search" content="A guide for teachers explaining the Rihlat Al-Ilm teacher panel. It walks through adding a family, recording sessions, confirming payments, updating levels and issuing certificates, with an interactive payment-confirmation demo that shows how subscription dates change. Deep green and gold look with the Cairo typeface; a staff handbook or onboarding page.">
+<meta name="claude:search" content="A bilingual Arabic and English guide for teachers explaining the Rihlat Al-Ilm teacher panel. It walks through adding a family, recording sessions, confirming payments, updating levels and issuing certificates, with an interactive payment-confirmation demo that shows how subscription dates change. Deep green and gold look with the Cairo typeface; a staff handbook or onboarding page.">
 <style>
 /* Self-hosted fonts (same files as the app; no CDN, works offline in a WebView) */
 @font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(/fonts/cairo-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
@@ -21,8 +21,11 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Cairo,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Cairo,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
 a{color:inherit}
+html[lang=ar] .en,html[lang=en] .ar{display:none!important}
+.lang{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;cursor:pointer}
+.lang:hover{background:rgba(255,255,255,.08)}
 .band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1180px;margin-inline:auto}
 h1,h2,h3{line-height:1.12;margin:0 0 .4em}
@@ -49,7 +52,7 @@ nav.links a:hover{color:var(--gold)}
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 .hero p{color:#fdefbfe6;font-size:19px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-.chips span{border:1.5px solid #ffffff44;border-radius:99px;padding:4px 14px;font-size:15px}
+.chips>span{border:1.5px solid #ffffff44;border-radius:99px;padding:4px 14px;font-size:15px}
 
 /* demo panel */
 .panel{background:#f7f5ee;color:#142b15;border-radius:30px;padding:18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55)}
@@ -125,52 +128,55 @@ footer .g{color:var(--gold)}
   <div class="wrap">
     <a class="brand" href="#top">
       <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#38783a" stroke="#f3b603" stroke-width="3"/><path d="M14 22c6-3 12-3 18 1v22c-6-4-12-4-18-1z" fill="#f3b603"/><path d="M50 22c-6-3-12-3-18 1v22c6-4 12-4 18-1z" fill="#fdefbf"/><circle cx="32" cy="15" r="3" fill="#f3b603"/></svg>
-      Rihlat Al-Ilm <span class="badge">Teachers</span>
+      <span class="ar">رحلة العلم</span><span class="en">Rihlat Al-Ilm</span> <span class="badge"><span class="ar">المعلمون</span><span class="en">Teachers</span></span>
     </a>
     <nav class="links">
-      <a href="#workflow">Your workflow</a>
-      <a href="#rules">Ground rules</a>
-      <a href="#roles">Teacher vs admin</a>
-      <a href="#tips">Tips</a>
-      <a href="#faq">FAQ</a>
+      <a href="#workflow"><span class="ar">خطوات العمل</span><span class="en">Your workflow</span></a>
+      <a href="#rules"><span class="ar">القواعد الأساسية</span><span class="en">Ground rules</span></a>
+      <a href="#roles"><span class="ar">المعلم والمدير</span><span class="en">Teacher vs admin</span></a>
+      <a href="#tips"><span class="ar">نصائح</span><span class="en">Tips</span></a>
+      <a href="#faq"><span class="ar">أسئلة شائعة</span><span class="en">FAQ</span></a>
     </nav>
-    <a class="signin" href="/login">Sign in</a>
+    <div class="tools">
+      <button class="lang" id="lang" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
+      <a class="signin" href="/login"><span class="ar">الدخول</span><span class="en">Sign in</span></a>
+    </div>
   </div>
 </header>
 
 <section class="hero band" id="top">
   <div class="wrap">
     <div>
-      <h1>Your class, your families, one panel</h1>
-      <p>The teacher panel is where you add families, log every session, confirm payments, move children up a level and issue certificates. Whatever you record appears instantly in the parent's app — in Arabic or English, whichever they chose.</p>
-      <div class="chips"><span>Sessions</span><span>Payments</span><span>Levels</span><span>Certificates</span><span>Courses &amp; books</span><span>Stats</span></div>
+      <h1><span class="ar">فصلك وعائلاتك في لوحة واحدة</span><span class="en">Your class, your families, one panel</span></h1>
+      <p><span class="ar">في لوحة المعلم تضيف العائلات، وتسجّل كل حصة، وتؤكد المدفوعات، وترفع مستوى الطلاب، وتصدر الشهادات. كل ما تسجّله يظهر فورًا في تطبيق ولي الأمر — بالعربية أو الإنجليزية حسب اختياره. واللوحة نفسها متاحة لك بالعربية أو الإنجليزية.</span><span class="en">The teacher panel is where you add families, log every session, confirm payments, move children up a level and issue certificates. Whatever you record appears instantly in the parent's app — in Arabic or English, whichever they chose. The panel itself works in Arabic or English too.</span></p>
+      <div class="chips"><span><span class="ar">الحصص</span><span class="en">Sessions</span></span><span><span class="ar">المدفوعات</span><span class="en">Payments</span></span><span><span class="ar">المستويات</span><span class="en">Levels</span></span><span><span class="ar">الشهادات</span><span class="en">Certificates</span></span><span><span class="ar">الدورات والكتب</span><span class="en">Courses &amp; books</span></span><span><span class="ar">الإحصاءات</span><span class="en">Stats</span></span></div>
     </div>
 
     <div class="panel" aria-label="Payment confirmation demo">
       <div class="ph">
-        <div><b>Adam</b><small>Arabic Language · Level 1 · parent: Sarah Johnson</small></div>
-        <span id="pill" class="pill p-pending">Pending</span>
+        <div><b>Adam</b><small><span class="ar">اللغة العربية · المستوى 1 · ولي الأمر: Sarah Johnson</span><span class="en">Arabic Language · Level 1 · parent: Sarah Johnson</span></small></div>
+        <span id="pill" class="pill p-pending"></span>
       </div>
       <div class="grid2">
         <div class="box">
-          <h3>Confirm a payment</h3>
-          <label for="state">Subscription before</label>
+          <h3><span class="ar">تأكيد دفعة</span><span class="en">Confirm a payment</span></h3>
+          <label for="state"><span class="ar">حالة الاشتراك قبل التأكيد</span><span class="en">Subscription before</span></label>
           <select id="state">
-            <option value="pending">Pending (new family)</option>
-            <option value="active">Active, 40 days left</option>
-            <option value="expired">Expired last month</option>
+            <option value="pending"></option>
+            <option value="active"></option>
+            <option value="expired"></option>
           </select>
-          <label for="months">Period to add (months)</label>
+          <label for="months"><span class="ar">المدة المضافة (بالأشهر)</span><span class="en">Period to add (months)</span></label>
           <input id="months" type="number" min="1" max="24" value="3">
-          <button id="confirm" class="go" type="button">Confirm and activate</button>
-          <button id="reset" class="ghost" type="button">Reset</button>
+          <button id="confirm" class="go" type="button"><span class="ar">تأكيد وتفعيل</span><span class="en">Confirm and activate</span></button>
+          <button id="reset" class="ghost" type="button"><span class="ar">إعادة الضبط</span><span class="en">Reset</span></button>
         </div>
         <div class="box">
-          <h3>What the parent sees</h3>
+          <h3><span class="ar">ما يراه ولي الأمر</span><span class="en">What the parent sees</span></h3>
           <div class="tl" id="tl"><span class="seg old" id="old"></span><span class="seg new" id="new"></span><span class="today" id="today"></span></div>
           <div class="legend"><span id="l0"></span><span id="l1"></span></div>
           <p class="out" id="out"></p>
-          <p class="fine">Payments are governed by the Terms of Service. Sample data; dates count from today.</p>
+          <p class="fine"><span class="ar">تخضع المدفوعات لشروط الاستخدام. بيانات توضيحية؛ التواريخ محسوبة من اليوم.</span><span class="en">Payments are governed by the Terms of Service. Sample data; dates count from today.</span></p>
         </div>
       </div>
     </div>
@@ -179,35 +185,35 @@ footer .g{color:var(--gold)}
 
 <section class="band" id="workflow">
   <div class="wrap">
-    <h2>Your workflow, start to finish</h2>
+    <h2><span class="ar">خطوات العمل من البداية إلى النهاية</span><span class="en">Your workflow, start to finish</span></h2>
     <div class="flow" id="flow"></div>
   </div>
 </section>
 
 <section class="band rules" id="rules">
   <div class="wrap">
-    <h2>Three ground rules the app enforces</h2>
+    <h2><span class="ar">ثلاث قواعد يطبّقها التطبيق</span><span class="en">Three ground rules the app enforces</span></h2>
     <div class="rg">
       <div><span class="ic" style="background:var(--g)"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 21a6 6 0 00-5-6"/></svg></span>
-        <h3>You see only your students</h3>
-        <p>Every list, total and certificate is limited to children assigned to you. Another teacher's students can't be opened, even with a direct link. Only the academy admin can move a child between teachers.</p></div>
+        <h3><span class="ar">ترى طلابك فقط</span><span class="en">You see only your students</span></h3>
+        <p><span class="ar">كل قائمة وإجمالي وشهادة مقصورة على الأطفال المُسنَدين إليك. لا يمكن فتح طلاب معلم آخر حتى برابط مباشر. وحدها إدارة الأكاديمية تستطيع نقل طفل من معلم إلى آخر.</span><span class="en">Every list, total and certificate is limited to children assigned to you. Another teacher's students can't be opened, even with a direct link. Only the academy admin can move a child between teachers.</span></p></div>
       <div><span class="ic" style="background:var(--gold2)"><svg viewBox="0 0 24 24"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg></span>
-        <h3>Your subscription keeps the panel open</h3>
-        <p>If your teacher subscription is inactive or has expired, you'll see a locked screen until the academy admin reactivates it. Your students and records are kept in the meantime.</p></div>
+        <h3><span class="ar">اشتراكك يُبقي اللوحة مفتوحة</span><span class="en">Your subscription keeps the panel open</span></h3>
+        <p><span class="ar">إذا كان اشتراكك كمعلم غير فعّال أو منتهيًا فسترى شاشة مقفلة حتى تعيد الإدارة تفعيله. يبقى طلابك وسجلاتهم محفوظين خلال ذلك.</span><span class="en">If your teacher subscription is inactive or has expired, you'll see a locked screen until the academy admin reactivates it. Your students and records are kept in the meantime.</span></p></div>
       <div><span class="ic" style="background:var(--blue)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>
-        <h3>Terms first, for everyone</h3>
-        <p>On your first sign-in — and whenever the Terms or Privacy Policy change — you accept the current version before continuing. Parents do the same, plus a separate guardian consent; you never accept on their behalf.</p></div>
+        <h3><span class="ar">الشروط أولًا للجميع</span><span class="en">Terms first, for everyone</span></h3>
+        <p><span class="ar">عند أول دخول — وكلما تغيّرت الشروط أو سياسة الخصوصية — توافق على الإصدار الحالي قبل المتابعة. يفعل أولياء الأمور الشيء نفسه مع موافقة ولي الأمر المنفصلة، ولا توافق أنت نيابة عنهم أبدًا.</span><span class="en">On your first sign-in — and whenever the Terms or Privacy Policy change — you accept the current version before continuing. Parents do the same, plus a separate guardian consent; you never accept on their behalf.</span></p></div>
     </div>
   </div>
 </section>
 
 <section class="band" id="roles">
   <div class="wrap">
-    <h2>Teacher or admin: who does what</h2>
-    <p>The panel is in English for all staff. Admins run the academy and can do everything a teacher can, across every student.</p>
+    <h2><span class="ar">المعلم أم المدير: من يفعل ماذا</span><span class="en">Teacher or admin: who does what</span></h2>
+    <p><span class="ar">يختار كل معلم ومدير لغة اللوحة (العربية أو الإنجليزية) من الزر في أعلاها، ويُحفظ اختياره في حسابه. يدير المدير الأكاديمية ويستطيع فعل كل ما يفعله المعلم لجميع الطلاب.</span><span class="en">Each teacher and admin picks the panel's language (Arabic or English) with the button at the top; the choice is saved on their account. Admins run the academy and can do everything a teacher can, across every student.</span></p>
     <div class="scroll">
       <table>
-        <thead><tr><th>Task</th><th>Teacher</th><th>Admin</th></tr></thead>
+        <thead><tr><th><span class="ar">المهمة</span><span class="en">Task</span></th><th><span class="ar">المعلم</span><span class="en">Teacher</span></th><th><span class="ar">المدير</span><span class="en">Admin</span></th></tr></thead>
         <tbody id="roles-body"></tbody>
       </table>
     </div>
@@ -216,64 +222,84 @@ footer .g{color:var(--gold)}
 
 <section class="band" id="tips" style="padding-top:0">
   <div class="wrap">
-    <h2>Good habits</h2>
+    <h2><span class="ar">عادات جيدة</span><span class="en">Good habits</span></h2>
     <div class="tips">
-      <div><h3>Log the session the same day</h3><p>Parents see sessions as they're added, with your notes. Short, specific notes ("Reviewed Surah Al-Fil, fluent") mean more to them than a mark.</p></div>
-      <div><h3>Confirm payments promptly</h3><p>A new family sees "Awaiting confirmation" until you confirm. Confirming opens their app straight away — they just tap "Check again".</p></div>
-      <div><h3>Raise the level when it's earned</h3><p>Edit the student and pick the next level. The parent's level track moves forward and the newly required books appear for them.</p></div>
-      <div><h3>Let the certificate follow the parent</h3><p>Certificates default to the parent's language. Choose Arabic or English only if the family asks; the PDF carries the academy's Terms line either way.</p></div>
-      <div><h3>Fill in both languages</h3><p>When you add a course, level or book, enter the English and Arabic titles. Parents see the one matching their language.</p></div>
-      <div><h3>Use temporary passwords</h3><p>When you add a family, give the parent a temporary password in person or by phone, and ask them to keep it private.</p></div>
+      <div><h3><span class="ar">سجّل الحصة في يومها</span><span class="en">Log the session the same day</span></h3><p><span class="ar">يرى أولياء الأمور الحصص فور إضافتها مع ملاحظاتك. الملاحظة القصيرة المحددة («راجعنا سورة الفيل، قراءة متقنة») تعني لهم أكثر من درجة.</span><span class="en">Parents see sessions as they're added, with your notes. Short, specific notes ("Reviewed Surah Al-Fil, fluent") mean more to them than a mark.</span></p></div>
+      <div><h3><span class="ar">أكّد المدفوعات بسرعة</span><span class="en">Confirm payments promptly</span></h3><p><span class="ar">ترى العائلة الجديدة «بانتظار التأكيد» حتى تؤكد الدفعة. التأكيد يفتح التطبيق لها فورًا — يكفي أن تضغط «تحقّق مرة أخرى».</span><span class="en">A new family sees "Awaiting confirmation" until you confirm. Confirming opens their app straight away — they just tap "Check again".</span></p></div>
+      <div><h3><span class="ar">ارفع المستوى عند استحقاقه</span><span class="en">Raise the level when it's earned</span></h3><p><span class="ar">عدّل بيانات الطالب واختر المستوى التالي. يتقدّم مسار المستويات عند ولي الأمر وتظهر له الكتب المطلوبة الجديدة.</span><span class="en">Edit the student and pick the next level. The parent's level track moves forward and the newly required books appear for them.</span></p></div>
+      <div><h3><span class="ar">دع الشهادة تتبع لغة ولي الأمر</span><span class="en">Let the certificate follow the parent</span></h3><p><span class="ar">تصدر الشهادات افتراضيًا بلغة ولي الأمر. اختر العربية أو الإنجليزية فقط إذا طلبت العائلة ذلك؛ وفي الحالتين يحمل ملف PDF سطر شروط الأكاديمية.</span><span class="en">Certificates default to the parent's language. Choose Arabic or English only if the family asks; the PDF carries the academy's Terms line either way.</span></p></div>
+      <div><h3><span class="ar">املأ اللغتين</span><span class="en">Fill in both languages</span></h3><p><span class="ar">عند إضافة دورة أو مستوى أو كتاب، أدخل العنوان بالعربية والإنجليزية. يرى كل ولي أمر العنوان المطابق للغته.</span><span class="en">When you add a course, level or book, enter the English and Arabic titles. Parents see the one matching their language.</span></p></div>
+      <div><h3><span class="ar">استخدم كلمات مرور مؤقتة</span><span class="en">Use temporary passwords</span></h3><p><span class="ar">عند إضافة عائلة، أعطِ ولي الأمر كلمة مرور مؤقتة شخصيًا أو بالهاتف، واطلب منه إبقاءها سرية.</span><span class="en">When you add a family, give the parent a temporary password in person or by phone, and ask them to keep it private.</span></p></div>
     </div>
   </div>
 </section>
 
 <section class="band" id="faq" style="padding-top:0">
   <div class="wrap">
-    <h2>Frequently asked questions</h2>
-    <details><summary>A parent registered themselves. Why isn't the child in my list?</summary><p>Self-registered families start unassigned. The academy admin assigns them to a teacher; then they appear under "My students".</p></details>
-    <details><summary>I recorded a payment without confirming it. What now?</summary><p>Open Payments (or the student's page) and press "Confirm" on that payment. Choose the number of months and the subscription switches on.</p></details>
-    <details><summary>What happens if I confirm while the subscription is still active?</summary><p>The new months are added to the current end date, so the family never loses days. Try it in the demo above.</p></details>
-    <details><summary>I issued a certificate by mistake.</summary><p>Delete it from the Certificates page and issue the correct one. The parent will no longer see the deleted certificate.</p></details>
-    <details><summary>Can I see a student who isn't mine?</summary><p>No. Ask the academy admin, who can see all students and reassign them if needed.</p></details>
-    <details><summary>My panel says "locked".</summary><p>Your teacher subscription is inactive or expired. Contact the academy admin; once they reactivate it, press "Check again".</p></details>
+    <h2><span class="ar">أسئلة شائعة</span><span class="en">Frequently asked questions</span></h2>
+    <details><summary><span class="ar">سجّل ولي أمر بنفسه، فلماذا لا يظهر طفله في قائمتي؟</span><span class="en">A parent registered themselves. Why isn't the child in my list?</span></summary><p><span class="ar">العائلات التي تسجّل بنفسها تبدأ غير مُسنَدة. تُسندها إدارة الأكاديمية إلى معلم، فتظهر بعدها في «طلابي».</span><span class="en">Self-registered families start unassigned. The academy admin assigns them to a teacher; then they appear under "My students".</span></p></details>
+    <details><summary><span class="ar">سجّلت دفعة دون تأكيدها. ماذا أفعل؟</span><span class="en">I recorded a payment without confirming it. What now?</span></summary><p><span class="ar">افتح «المدفوعات» (أو صفحة الطالب) واضغط «تأكيد» على تلك الدفعة. اختر عدد الأشهر فيُفعَّل الاشتراك.</span><span class="en">Open Payments (or the student's page) and press "Confirm" on that payment. Choose the number of months and the subscription switches on.</span></p></details>
+    <details><summary><span class="ar">ماذا يحدث إذا أكدت دفعة والاشتراك ما زال فعّالًا؟</span><span class="en">What happens if I confirm while the subscription is still active?</span></summary><p><span class="ar">تُضاف الأشهر الجديدة إلى تاريخ الانتهاء الحالي، فلا تخسر العائلة أي يوم. جرّب ذلك في المثال أعلاه.</span><span class="en">The new months are added to the current end date, so the family never loses days. Try it in the demo above.</span></p></details>
+    <details><summary><span class="ar">أصدرت شهادة بالخطأ.</span><span class="en">I issued a certificate by mistake.</span></summary><p><span class="ar">احذفها من صفحة «الشهادات» وأصدر الشهادة الصحيحة. لن يرى ولي الأمر الشهادة المحذوفة بعد ذلك.</span><span class="en">Delete it from the Certificates page and issue the correct one. The parent will no longer see the deleted certificate.</span></p></details>
+    <details><summary><span class="ar">هل أستطيع رؤية طالب ليس من طلابي؟</span><span class="en">Can I see a student who isn't mine?</span></summary><p><span class="ar">لا. اطلب ذلك من إدارة الأكاديمية، فهي ترى جميع الطلاب وتستطيع إعادة إسنادهم عند الحاجة.</span><span class="en">No. Ask the academy admin, who can see all students and reassign them if needed.</span></p></details>
+    <details><summary><span class="ar">تظهر لي اللوحة «مقفلة».</span><span class="en">My panel says "locked".</span></summary><p><span class="ar">اشتراكك كمعلم غير فعّال أو منتهٍ. تواصل مع إدارة الأكاديمية، وبعد إعادة التفعيل اضغط «تحقّق مرة أخرى».</span><span class="en">Your teacher subscription is inactive or expired. Contact the academy admin; once they reactivate it, press "Check again".</span></p></details>
+    <details><summary><span class="ar">كيف أغيّر لغة اللوحة؟</span><span class="en">How do I change the panel's language?</span></summary><p><span class="ar">اضغط «English» أو «العربية» في أعلى اللوحة. يُحفظ اختيارك في حسابك فيبقى كما هو على أي جهاز.</span><span class="en">Tap "العربية" or "English" at the top of the panel. Your choice is saved on your account, so it stays the same on any device.</span></p></details>
   </div>
 </section>
 
 <footer class="band" style="padding-block:28px">
-  <div class="wrap"><span><b>Rihlat Al-Ilm</b> · rihlat-al-ilm.com</span><span><a class="g" href="/guide/parent">Parents' guide</a> · <span class="g">support@rihlat-al-ilm.com</span></span></div>
+  <div class="wrap"><span><b class="ar">رحلة العلم</b><b class="en">Rihlat Al-Ilm</b> · rihlat-al-ilm.com</span><span><a class="g" href="/guide/parent"><span class="ar">دليل أولياء الأمور</span><span class="en">Parents' guide</span></a> · <span class="g">support@rihlat-al-ilm.com</span></span></div>
 </footer>
 
 <script>
 {
-  const flow = [
-    ['Sign in and accept the terms', 'Use the email and password the academy gave you. The first time, read and accept the Terms of Service and Privacy Policy.', 'Sign-in page → <b>Accept and continue</b>'],
-    ['Add a family', 'Enter the parent\'s name, email, a temporary password and preferred language, then the child\'s name, course and starting level. On first sign-in the parent accepts the terms and guardian consent themselves.', '<b>My students</b> → <b>New student</b>'],
-    ['Record each session', 'Pick the course and date, and add a short note. Sessions are numbered automatically per course.', 'Student page → <b>Add session</b>'],
-    ['Record and confirm payments', 'Enter the amount and date. Tick "Confirm now" and choose the months to activate the subscription, or confirm later from Payments.', 'Student page → <b>Record payment</b> · <b>Payments</b> → <b>Confirm</b>'],
-    ['Move the child up a level', 'Edit the student and choose the next level of their course. The parent\'s level track updates.', 'Student page → <b>Edit</b>'],
-    ['Issue a certificate', 'Choose the course and the level completed. A branded PDF is generated in the parent\'s language and appears in their app to download.', 'Student page → <b>Issue certificate</b>'],
-    ['Keep an eye on the numbers', 'Revenue, active vs pending families, level distribution and per-student totals.', '<b>Stats</b> · <b>Payments</b>'],
-  ];
-  document.getElementById('flow').innerHTML = flow.map(([t, d, w], i) =>
-    `<div class="fl"><span class="n">${i + 1}</span><div><h3>${t}</h3><p>${d}</p></div><div class="where">Where: ${w}</div></div>`).join('');
+  const root = document.documentElement;
+  const L = (ar, en) => `<span class="ar">${ar}</span><span class="en">${en}</span>`;
+  const ar = () => root.lang === 'ar';
 
-  const roles = [
-    ['Add families, sessions, payments, levels, certificates', 'Own students', 'All students'],
-    ['Manage courses, levels and books', 'Yes', 'Yes'],
-    ['See stats', 'Own students', 'Whole academy, or per teacher'],
-    ['Move a student to another teacher', 'No', 'Yes'],
-    ['Create teachers and switch their subscriptions', 'No', 'Yes'],
-    ['See all users and the legal acceptance log', 'No', 'Yes'],
+  const flow = [
+    ['سجّل الدخول ووافق على الشروط', 'Sign in and accept the terms',
+     'استخدم البريد وكلمة المرور اللذين أعطتك إياهما الأكاديمية. في المرة الأولى اقرأ شروط الاستخدام وسياسة الخصوصية ووافق عليهما.', 'Use the email and password the academy gave you. The first time, read and accept the Terms of Service and Privacy Policy.',
+     'صفحة الدخول ← <b>موافقة ومتابعة</b>', 'Sign-in page → <b>Accept and continue</b>'],
+    ['أضف عائلة', 'Add a family',
+     'أدخل اسم ولي الأمر وبريده وكلمة مرور مؤقتة ولغته المفضلة، ثم اسم الطفل ودورته ومستواه الأول. عند أول دخول يوافق ولي الأمر بنفسه على الشروط وموافقة ولي الأمر.', 'Enter the parent\'s name, email, a temporary password and preferred language, then the child\'s name, course and starting level. On first sign-in the parent accepts the terms and guardian consent themselves.',
+     '<b>طلابي</b> ← <b>طالب جديد</b>', '<b>My students</b> → <b>New student</b>'],
+    ['سجّل كل حصة', 'Record each session',
+     'اختر الدورة والتاريخ وأضف ملاحظة قصيرة. تُرقَّم الحصص تلقائيًا لكل دورة.', 'Pick the course and date, and add a short note. Sessions are numbered automatically per course.',
+     'صفحة الطالب ← <b>إضافة حصة</b>', 'Student page → <b>Add session</b>'],
+    ['سجّل المدفوعات وأكّدها', 'Record and confirm payments',
+     'أدخل المبلغ والتاريخ. فعّل «التأكيد الآن» واختر عدد الأشهر لتفعيل الاشتراك، أو أكّد لاحقًا من «المدفوعات».', 'Enter the amount and date. Tick "Confirm now" and choose the months to activate the subscription, or confirm later from Payments.',
+     'صفحة الطالب ← <b>تسجيل دفعة</b> · <b>المدفوعات</b> ← <b>تأكيد</b>', 'Student page → <b>Record payment</b> · <b>Payments</b> → <b>Confirm</b>'],
+    ['ارفع مستوى الطفل', 'Move the child up a level',
+     'عدّل بيانات الطالب واختر المستوى التالي في دورته. يتحدّث مسار المستويات عند ولي الأمر.', 'Edit the student and choose the next level of their course. The parent\'s level track updates.',
+     'صفحة الطالب ← <b>تعديل</b>', 'Student page → <b>Edit</b>'],
+    ['أصدر شهادة', 'Issue a certificate',
+     'اختر الدورة والمستوى المكتمل. يُنشأ ملف PDF بهوية الأكاديمية بلغة ولي الأمر ويظهر في تطبيقه للتنزيل.', 'Choose the course and the level completed. A branded PDF is generated in the parent\'s language and appears in their app to download.',
+     'صفحة الطالب ← <b>إصدار شهادة</b>', 'Student page → <b>Issue certificate</b>'],
+    ['تابع الأرقام', 'Keep an eye on the numbers',
+     'الإيرادات، والعائلات الفعّالة مقابل المنتظرة، وتوزيع المستويات، والإجمالي لكل طالب.', 'Revenue, active vs pending families, level distribution and per-student totals.',
+     '<b>الإحصاءات</b> · <b>المدفوعات</b>', '<b>Stats</b> · <b>Payments</b>'],
   ];
-  const cls = (v) => v === 'Yes' ? 'y' : v === 'No' ? 'no' : '';
-  document.getElementById('roles-body').innerHTML = roles.map(([t, a, b]) =>
-    `<tr><td>${t}</td><td class="${cls(a)}">${a}</td><td class="${cls(b)}">${b}</td></tr>`).join('');
+  document.getElementById('flow').innerHTML = flow.map(([ta, te, da, de, wa, we], i) =>
+    `<div class="fl"><span class="n">${i + 1}</span><div><h3>${L(ta, te)}</h3><p>${L(da, de)}</p></div><div class="where">${L('أين: ' + wa, 'Where: ' + we)}</div></div>`).join('');
+
+  const Y = ['نعم', 'Yes', 'y'], N = ['لا', 'No', 'no'];
+  const OWN = ['طلابه فقط', 'Own students', ''], ALL = ['كل الطلاب', 'All students', ''];
+  const roles = [
+    ['إضافة العائلات والحصص والمدفوعات والمستويات والشهادات', 'Add families, sessions, payments, levels, certificates', OWN, ALL],
+    ['إدارة الدورات والمستويات والكتب', 'Manage courses, levels and books', Y, Y],
+    ['عرض الإحصاءات', 'See stats', OWN, ['الأكاديمية كاملة أو لكل معلم', 'Whole academy, or per teacher', '']],
+    ['نقل طالب إلى معلم آخر', 'Move a student to another teacher', N, Y],
+    ['إنشاء المعلمين وتفعيل اشتراكاتهم أو إيقافها', 'Create teachers and switch their subscriptions', N, Y],
+    ['رؤية كل المستخدمين وسجل الموافقات القانونية', 'See all users and the legal acceptance log', N, Y],
+  ];
+  document.getElementById('roles-body').innerHTML = roles.map(([ta, te, a, b]) =>
+    `<tr><td>${L(ta, te)}</td><td class="${a[2]}">${L(a[0], a[1])}</td><td class="${b[2]}">${L(b[0], b[1])}</td></tr>`).join('');
 
   // ---- payment confirmation demo (mirrors PaymentService::confirm) ----
   const $ = (id) => document.getElementById(id);
   const DAY = 864e5;
-  const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const fmt = (d) => d.toLocaleDateString(ar() ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const addMonths = (d, m) => { const x = new Date(d); x.setMonth(x.getMonth() + m); return x; };
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const before = {
@@ -281,42 +307,52 @@ footer .g{color:var(--gold)}
     active: { start: new Date(today - 50 * DAY), end: new Date(+today + 40 * DAY) },
     expired: { start: new Date(today - 120 * DAY), end: new Date(today - 30 * DAY) },
   };
+  const STATUS = { pending: ['بانتظار التأكيد', 'Pending'], active: ['فعّال', 'Active'], expired: ['منتهٍ', 'Expired'] };
+  const OPTS = { pending: ['بانتظار التأكيد (عائلة جديدة)', 'Pending (new family)'], active: ['فعّال، متبقٍ 40 يومًا', 'Active, 40 days left'], expired: ['انتهى الشهر الماضي', 'Expired last month'] };
+  const tx = (pair) => pair[ar() ? 0 : 1];
   let confirmed = false;
 
   function draw() {
+    for (const o of $('state').options) o.textContent = tx(OPTS[o.value]);
     const state = $('state').value;
     const months = Math.min(24, Math.max(1, parseInt($('months').value, 10) || 1));
     const prev = before[state];
     let start, end, note;
     if (state === 'active') {
       start = prev.start; end = addMonths(prev.end, months);
-      note = `Extended from the current end date (${fmt(prev.end)}), so no days are lost.`;
+      note = ar() ? `مُدِّد من تاريخ الانتهاء الحالي (${fmt(prev.end)})، فلا تضيع أي أيام.` : `Extended from the current end date (${fmt(prev.end)}), so no days are lost.`;
     } else {
       start = today; end = addMonths(today, months);
-      note = state === 'expired' ? 'The old period stays expired; a fresh period starts today.' : 'The pending subscription becomes active from today.';
+      note = state === 'expired'
+        ? (ar() ? 'تبقى المدة القديمة منتهية، وتبدأ مدة جديدة من اليوم.' : 'The old period stays expired; a fresh period starts today.')
+        : (ar() ? 'يصبح الاشتراك المنتظر فعّالًا من اليوم.' : 'The pending subscription becomes active from today.');
     }
+    // Time runs from the reading start edge: left→right in English, right→left in Arabic.
     const lo = Math.min(+(prev ? prev.start : today), +today), hi = Math.max(+end, +(prev ? prev.end : today)) + 10 * DAY;
     const pct = (d) => ((+d - lo) / (hi - lo)) * 100;
     $('l0').textContent = fmt(new Date(lo));
     $('l1').textContent = fmt(new Date(hi));
-    $('today').style.left = pct(today) + '%';
+    const place = (el, from, to) => { el.style.left = el.style.right = ''; el.style.insetInlineStart = pct(from) + '%'; el.style.width = (pct(to) - pct(from)) + '%'; };
+    $('today').style.left = $('today').style.right = ''; $('today').style.insetInlineStart = pct(today) + '%';
     const old = $('old'), nw = $('new');
-    if (prev) { old.style.left = pct(prev.start) + '%'; old.style.width = (pct(prev.end) - pct(prev.start)) + '%'; old.style.background = state === 'expired' ? '#f6dcd8' : '#acd4ad'; }
-    else { old.style.width = '0'; }
-    if (confirmed) { nw.style.left = pct(start) + '%'; nw.style.width = (pct(end) - pct(start)) + '%'; }
-    else { nw.style.width = '0'; }
+    if (prev) { place(old, prev.start, prev.end); old.style.background = state === 'expired' ? '#f6dcd8' : '#acd4ad'; } else { old.style.width = '0'; }
+    if (confirmed) place(nw, start, end); else nw.style.width = '0';
 
     const status = confirmed ? 'active' : state;
     const pill = $('pill');
     pill.className = 'pill p-' + status;
-    pill.textContent = status[0].toUpperCase() + status.slice(1);
+    pill.textContent = tx(STATUS[status]);
     const out = $('out');
     if (!confirmed) {
-      out.textContent = state === 'pending' ? 'The parent sees "Awaiting confirmation" and can\'t open the dashboard yet.'
-        : state === 'active' ? `Active until ${fmt(prev.end)}.` : `Expired on ${fmt(prev.end)} — the parent sees the renewal screen.`;
+      out.textContent = state === 'pending'
+        ? (ar() ? 'يرى ولي الأمر «بانتظار التأكيد» ولا يستطيع فتح لوحة التحكم بعد.' : 'The parent sees "Awaiting confirmation" and can\'t open the dashboard yet.')
+        : state === 'active'
+          ? (ar() ? `فعّال حتى ${fmt(prev.end)}.` : `Active until ${fmt(prev.end)}.`)
+          : (ar() ? `انتهى في ${fmt(prev.end)} — يرى ولي الأمر شاشة التجديد.` : `Expired on ${fmt(prev.end)} — the parent sees the renewal screen.`);
     } else {
       out.innerHTML = '';
-      const b = document.createElement('b'); b.textContent = `Active ${fmt(start)} → ${fmt(end)}. `;
+      const b = document.createElement('b');
+      b.textContent = ar() ? `فعّال من ${fmt(start)} إلى ${fmt(end)}. ` : `Active ${fmt(start)} → ${fmt(end)}. `;
       out.append(b, document.createTextNode(note));
     }
   }
@@ -324,7 +360,19 @@ footer .g{color:var(--gold)}
   $('reset').addEventListener('click', () => { confirmed = false; draw(); });
   $('state').addEventListener('change', () => { confirmed = false; draw(); });
   $('months').addEventListener('input', draw);
-  draw();
+
+  // Language: ?lang=ar|en (sent by the app) wins, then this device's last choice.
+  const setLang = (l, save = true) => {
+    root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+    if (save) { try { localStorage.setItem('rihlat.guide.lang', l); } catch (e) {} }
+    draw();
+  };
+  let start = 'ar';
+  try { const s = localStorage.getItem('rihlat.guide.lang'); if (s === 'en' || s === 'ar') start = s; } catch (e) {}
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'ar') start = q;
+  setLang(start, q === 'en' || q === 'ar');
+  $('lang').addEventListener('click', () => setLang(root.lang === 'ar' ? 'en' : 'ar'));
 }
 </script>
 </body>

@@ -126,7 +126,7 @@ tests/Feature/AppFlowTest.php
 ### Help guides
 
 * **`/guide/parent`**: bilingual (Arabic RTL / English) guide for families, with a clickable phone mock-up of the app, getting-started steps, subscription statuses, privacy and FAQ.
-* **`/guide/teacher`**: English guide for teachers, covering the workflow, the rules the app enforces, teacher vs admin, tips, FAQ and an interactive payment-confirmation demo.
+* **`/guide/teacher`**: bilingual (Arabic RTL / English) guide for teachers, covering the workflow, the rules the app enforces, teacher vs admin, tips, FAQ and an interactive payment-confirmation demo.
 
 They are self-contained HTML files in `resources/guides/`, served by `GuideController`. They use the same self-hosted fonts as the app, so they work offline in a WebView. They are linked from the login screen, the app footers (parents get the parent guide, staff get the teacher guide) and the pending screen. To edit one, change the HTML file; no build step is needed.
 
@@ -145,7 +145,7 @@ All rules are enforced **on the server**. The Vue guards only send the user to t
 ## 5. Localization
 
 * **Every screen is bilingual, for all roles.** Every visible string comes from `resources/js/locales/{ar,en}.json` (UI) or `lang/{ar,en}/*.php` (API messages, validation, certificate text). Course and book titles are stored in both languages (`title_en` / `title_ar`), and the API resolves `title` for the request locale.
-* **Staff panel (teachers and admins).** It has the same AR ⇄ EN switch as the parent side. The choice is stored in `users.locale`, and `SetLocale` applies it to API messages, validation errors and dates. Staff UI text lives under the `staff.*` keys in the locale files. Course and book forms take both the EN and AR values whatever the panel language is. When the admin creates a teacher, they pick the teacher's starting language. In the demo data, `teacher@` starts in Arabic and `admin@` in English. The `/guide/teacher` help page is still English only.
+* **Staff panel (teachers and admins).** It has the same AR ⇄ EN switch as the parent side. The choice is stored in `users.locale`, and `SetLocale` applies it to API messages, validation errors and dates. Staff UI text lives under the `staff.*` keys in the locale files. Course and book forms take both the EN and AR values whatever the panel language is. When the admin creates a teacher, they pick the teacher's starting language. In the demo data, `teacher@` starts in Arabic and `admin@` in English.
 * **Choosing the language**: the switcher writes `localStorage["rihlat.locale"]` and, for a signed-in parent, `PATCH /api/me/locale`, which saves `users.locale`. After sign-in, the account's locale wins, so the choice survives logout and login on any device.
 * **Server locale**: `SetLocale` uses `users.locale` for parents, `en` for staff, and the `X-Locale` header (sent by the SPA) for guests. It also sets `Carbon::setLocale()` and returns a `Content-Language` header. Validation errors therefore come back in the user's language.
 * **Numerals**: Western (Latin) digits are used in both languages, via `Intl` with `ar-u-nu-latn`. To show Arabic-Indic digits instead, change `intlLocale()` in `resources/js/i18n.js`.

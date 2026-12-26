@@ -16,7 +16,9 @@ class GuideTest extends TestCase
 
     public function test_teacher_guide_is_served(): void
     {
-        $this->get('/guide/teacher')->assertOk()->assertSee('Your workflow, start to finish');
+        $this->get('/guide/teacher')->assertOk()
+            ->assertSee('Your workflow, start to finish')
+            ->assertSee('خطوات العمل من البداية إلى النهاية', false);
     }
 
     public function test_guide_index_and_staff_alias_redirect(): void

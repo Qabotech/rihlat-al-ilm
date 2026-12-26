@@ -320,6 +320,9 @@ footer .g{color:var(--gold)}
   const root = document.documentElement;
   const setLang = (l) => { root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr'; try { localStorage.setItem('rihlat.guide.lang', l); } catch (e) {} };
   try { const s = localStorage.getItem('rihlat.guide.lang'); if (s === 'en' || s === 'ar') setLang(s); } catch (e) {}
+  // ?lang=ar|en (sent by the app's links) wins over the stored choice.
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'ar') setLang(q);
   document.getElementById('lang').addEventListener('click', () => setLang(root.lang === 'ar' ? 'en' : 'ar'));
 }
 </script>

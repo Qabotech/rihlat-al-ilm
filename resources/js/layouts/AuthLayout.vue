@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import Logo from '../components/Logo.vue';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 </script>
 
 <template>
@@ -29,8 +29,8 @@ const { t } = useI18n();
         <footer class="flex flex-wrap justify-center gap-4 pb-6 text-sm">
             <RouterLink :to="{ name: 'legal', params: { slug: 'terms' } }" class="inline-flex min-h-[44px] items-center text-gold-400">{{ t('legal.terms') }}</RouterLink>
             <RouterLink :to="{ name: 'legal', params: { slug: 'privacy' } }" class="inline-flex min-h-[44px] items-center text-gold-400">{{ t('legal.privacy') }}</RouterLink>
-            <a href="/guide/parent" class="inline-flex min-h-[44px] items-center text-gold-400">{{ t('footer.guide') }}</a>
-            <a href="/guide/teacher" class="inline-flex min-h-[44px] items-center text-gold-400">{{ t('footer.teacherGuide') }}</a>
+            <a :href="`/guide/parent?lang=${locale}`" class="inline-flex min-h-[44px] items-center text-gold-400">{{ t('footer.guide') }}</a>
+            <a :href="`/guide/teacher?lang=${locale}`" class="inline-flex min-h-[44px] items-center text-gold-400">{{ t('footer.teacherGuide') }}</a>
         </footer>
     </div>
 </template>

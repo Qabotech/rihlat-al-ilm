@@ -149,7 +149,7 @@
   "footer": {
     "rights": "© {year} رحلة العلم",
     "guide": "دليل أولياء الأمور",
-    "teacherGuide": "دليل المعلمين (بالإنجليزية)"
+    "teacherGuide": "دليل المعلمين"
   },
   "errors": {
     "notFound": "الصفحة غير موجودة",
