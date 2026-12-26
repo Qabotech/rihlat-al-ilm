@@ -1,0 +1,254 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Certificate;
+use App\Models\LegalAcceptance;
+use App\Models\Payment;
+use App\Models\Student;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
+use LogicException;
+use Tests\TestCase;
+
+/** End-to-end checks of the business rules against the seeded demo data. */
+class AppFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('certificates');
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    private function as(string $email): User
+    {
+        $u = User::where('email', $email)->firstOrFail();
+        Sanctum::actingAs($u);
+
+        return $u;
+    }
+
+    // ---- Terms gate -------------------------------------------------------
+
+    public function test_user_who_never_accepted_is_blocked_by_terms_gate(): void
+    {
+        $this->as('fresh@rihlat-al-ilm.com');
+
+        $this->getJson('/api/student/dashboard')
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'terms_outdated')
+            ->assertJsonStructure(['outstanding' => ['terms', 'privacy', 'guardian_consent']]);
+
+        // Exempt routes still work.
+        $this->getJson('/api/me')->assertOk();
+        $this->getJson('/api/legal/terms')->assertOk();
+    }
+
+    public function test_partial_acceptance_is_rejected_and_full_acceptance_opens_the_app(): void
+    {
+        $user = $this->as('fresh@rihlat-al-ilm.com');
+
+        $this->postJson('/api/legal/accept', ['documents' => ['terms', 'privacy']])
+            ->assertStatus(422)->assertJsonValidationErrors('guardian_consent');
+
+        $this->withHeader('User-Agent', 'PHPUnit')
+            ->postJson('/api/legal/accept', ['documents' => ['terms', 'privacy', 'guardian_consent']])
+            ->assertOk()->assertJsonPath('outstanding', []);
+
+        $row = LegalAcceptance::where('user_id', $user->id)->where('document_slug', 'terms')->latest('id')->first();
+        $this->assertSame('2025-06-01', $row->document_version);
+        $this->assertSame('PHPUnit', $row->user_agent);
+        $this->assertNotNull($row->ip_address);
+
+        $this->getJson('/api/student/dashboard')->assertOk();
+    }
+
+    public function test_outdated_version_requires_reacceptance_of_that_document_only(): void
+    {
+        $this->as('outdated@rihlat-al-ilm.com');
+
+        $res = $this->getJson('/api/student/dashboard')->assertStatus(409);
+        $this->assertSame(['terms'], array_keys($res->json('outstanding')));
+        $this->assertSame('2025-01-15', $res->json('outstanding.terms.accepted'));
+
+        $this->postJson('/api/legal/accept', ['documents' => ['terms']])->assertOk();
+        $this->getJson('/api/student/dashboard')->assertOk();
+    }
+
+    public function test_staff_are_gated_too_but_never_asked_for_guardian_consent(): void
+    {
+        $teacher = User::factory()->teacher()->create();
+        $teacher->teacherProfile()->create(['subscription_status' => 'active']);
+        Sanctum::actingAs($teacher);
+
+        $res = $this->getJson('/api/teacher/students')->assertStatus(409);
+        $this->assertEqualsCanonicalizing(['terms', 'privacy'], array_keys($res->json('outstanding')));
+
+        $this->postJson('/api/legal/accept', ['documents' => ['terms', 'privacy', 'guardian_consent']])
+            ->assertStatus(422);
+    }
+
+    public function test_acceptances_are_append_only(): void
+    {
+        $row = LegalAcceptance::first();
+        $this->expectException(LogicException::class);
+        $row->update(['document_version' => 'tampered']);
+    }
+
+    // ---- Registration -----------------------------------------------------
+
+    public function test_register_rejects_missing_consents_in_users_locale(): void
+    {
+        $this->withHeader('X-Locale', 'ar')->postJson('/api/auth/register', [
+            'name' => 'Test', 'email' => 'new@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123',
+            'locale' => 'ar', 'child_name' => 'Ali', 'child_dob' => '2016-01-01',
+            'terms_accepted' => true, 'privacy_accepted' => true, // guardian_consent missing
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors('guardian_consent')
+            ->assertJsonPath('errors.guardian_consent.0', __('validation.custom.guardian_consent.accepted', [], 'ar'));
+    }
+
+    public function test_register_records_all_three_acceptances_and_starts_pending(): void
+    {
+        $this->postJson('/api/auth/register', [
+            'name' => 'Test', 'email' => 'new@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123',
+            'locale' => 'en', 'child_name' => 'Ali', 'child_dob' => '2016-01-01', 'device_name' => 'test',
+            'terms_accepted' => true, 'privacy_accepted' => true, 'guardian_consent' => true,
+        ])->assertCreated()->assertJsonStructure(['token']);
+
+        $user = User::where('email', 'new@example.com')->first();
+        $this->assertEqualsCanonicalizing(
+            ['terms', 'privacy', 'guardian_consent'],
+            LegalAcceptance::where('user_id', $user->id)->pluck('document_slug')->all()
+        );
+        $this->assertSame('pending', $user->student->subscriptionStatus());
+    }
+
+    // ---- Subscriptions ----------------------------------------------------
+
+    public function test_pending_student_gets_403_with_localized_message(): void
+    {
+        $this->as('parent.en@rihlat-al-ilm.com');
+        $this->getJson('/api/student/dashboard')
+            ->assertStatus(403)->assertJsonPath('code', 'subscription_pending')
+            ->assertJsonPath('message', __('messages.subscription_pending', [], 'en'));
+    }
+
+    public function test_active_arabic_student_sees_dashboard_in_arabic(): void
+    {
+        $this->as('parent.ar@rihlat-al-ilm.com');
+        $res = $this->getJson('/api/student/dashboard')->assertOk()->assertHeader('Content-Language', 'ar');
+        $this->assertSame('تلاوة القرآن الكريم', $res->json('course.title'));
+        $this->assertSame('current', $res->json('level_track.2.state'));
+        $this->assertSame(6, $res->json('sessions.total'));
+    }
+
+    public function test_expired_teacher_is_locked(): void
+    {
+        $this->as('expired.teacher@rihlat-al-ilm.com');
+        $this->getJson('/api/teacher/students')->assertStatus(403)->assertJsonPath('code', 'teacher_subscription_inactive');
+    }
+
+    // ---- Isolation & roles ------------------------------------------------
+
+    public function test_teacher_sees_only_own_students(): void
+    {
+        $teacher = $this->as('teacher@rihlat-al-ilm.com');
+        $ids = collect($this->getJson('/api/teacher/students')->assertOk()->json('students'))->pluck('teacher_id')->unique();
+        $this->assertEquals([$teacher->id], $ids->values()->all());
+
+        $other = Student::where('child_name', 'Layla')->first();
+        $this->getJson("/api/teacher/students/{$other->id}")->assertStatus(403);
+        $this->postJson("/api/teacher/students/{$other->id}/payments", ['amount' => 10, 'paid_at' => now()->toDateTimeString()])->assertStatus(403);
+    }
+
+    public function test_teacher_cannot_reassign_students_but_admin_can(): void
+    {
+        $student = Student::where('child_name', 'Adam')->first();
+        $expired = User::where('email', 'expired.teacher@rihlat-al-ilm.com')->first();
+
+        $this->as('teacher@rihlat-al-ilm.com');
+        $this->patchJson("/api/teacher/students/{$student->id}", ['teacher_id' => $expired->id])->assertStatus(422);
+
+        $this->as('admin@rihlat-al-ilm.com');
+        $this->patchJson("/api/teacher/students/{$student->id}", ['teacher_id' => $expired->id])->assertOk();
+        $this->assertSame($expired->id, $student->fresh()->teacher_id);
+    }
+
+    public function test_admin_sees_everything_and_manages_teacher_subscriptions(): void
+    {
+        $this->as('admin@rihlat-al-ilm.com');
+        $this->assertCount(Student::count(), $this->getJson('/api/teacher/students')->assertOk()->json('students'));
+        $this->getJson('/api/admin/overview')->assertOk();
+        $this->getJson('/api/admin/legal-acceptances')->assertOk();
+
+        $expired = User::where('email', 'expired.teacher@rihlat-al-ilm.com')->first();
+        $this->patchJson("/api/admin/teachers/{$expired->id}/subscription", [
+            'subscription_status' => 'active', 'subscription_expires_at' => now()->addYear()->toDateString(),
+        ])->assertOk()->assertJsonPath('teacher.subscription_status', 'active');
+    }
+
+    public function test_teacher_and_student_cannot_reach_admin_routes(): void
+    {
+        $this->as('teacher@rihlat-al-ilm.com');
+        $this->getJson('/api/admin/overview')->assertStatus(403);
+        $this->as('parent.ar@rihlat-al-ilm.com');
+        $this->getJson('/api/teacher/students')->assertStatus(403);
+    }
+
+    // ---- Payments & certificates -----------------------------------------
+
+    public function test_confirming_payment_activates_subscription(): void
+    {
+        $this->as('teacher@rihlat-al-ilm.com');
+        $payment = Payment::whereNull('confirmed_at')->first();
+
+        $this->postJson("/api/teacher/payments/{$payment->id}/confirm", ['months' => 3])
+            ->assertOk()->assertJsonPath('subscription.status', 'active');
+
+        $this->as('parent.en@rihlat-al-ilm.com');
+        $this->getJson('/api/student/dashboard')->assertOk();
+    }
+
+    public function test_certificate_issue_and_download(): void
+    {
+        $this->as('teacher@rihlat-al-ilm.com');
+        $student = Student::where('child_name', 'Adam')->first();
+        $res = $this->postJson('/api/teacher/certificates', ['student_id' => $student->id, 'course_id' => $student->course_id, 'level' => 1])
+            ->assertCreated()->assertJsonPath('certificate.locale', 'en');
+
+        $cert = Certificate::find($res->json('certificate.id'));
+        Storage::disk('certificates')->assertExists($cert->pdf_path);
+
+        $this->as('parent.ar@rihlat-al-ilm.com');
+        $own = Certificate::where('student_id', Student::where('child_name', 'أحمد')->value('id'))->first();
+        $this->get("/api/student/certificates/{$own->id}/download")->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        // Not their child's certificate:
+        $this->getJson("/api/student/certificates/{$cert->id}/download")->assertStatus(403);
+    }
+
+    // ---- Locale -----------------------------------------------------------
+
+    public function test_staff_routes_are_english_even_if_record_says_arabic(): void
+    {
+        $teacher = User::where('email', 'teacher@rihlat-al-ilm.com')->first();
+        $teacher->update(['locale' => 'ar']);
+        Sanctum::actingAs($teacher);
+
+        $this->postJson('/api/teacher/courses', [])->assertStatus(422)->assertHeader('Content-Language', 'en')
+            ->assertJsonPath('errors.title_en.0', 'The title en field is required.');
+    }
+
+    public function test_locale_switch_persists_on_user(): void
+    {
+        $user = $this->as('parent.ar@rihlat-al-ilm.com');
+        $this->patchJson('/api/me/locale', ['locale' => 'en'])->assertOk()->assertJsonPath('locale', 'en');
+        $this->assertSame('en', $user->fresh()->locale);
+    }
+}
