@@ -22,6 +22,7 @@ class BookResource extends JsonResource
             'course_id' => $this->course_id,
             'course_title' => $this->whenLoaded('course', fn () => $this->course?->translated('title')),
             'cover_url' => $this->cover_url,
+            'link_url' => $this->link_url,
             'is_available' => $this->is_available,
             'is_required' => $this->is_required,
         ];

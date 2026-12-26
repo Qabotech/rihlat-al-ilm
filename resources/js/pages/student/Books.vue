@@ -22,6 +22,7 @@ const { data, loading } = useFetch('/student/books');
                         <p v-if="b.author" class="muted">{{ t('books.by', { author: b.author }) }}</p>
                         <p class="mt-1 text-xs"><span class="pill bg-brick-100 text-brick-700">{{ t('common.required') }}</span>
                             <span v-if="b.level" class="ms-2 text-gray-500">{{ t('common.level', { n: b.level }) }}</span></p>
+                        <a v-if="b.link_url" :href="b.link_url" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm mt-3"><Icon name="link" :size="16" /> {{ t('books.open') }}</a>
                     </div>
                 </article>
             </div>
@@ -39,6 +40,7 @@ const { data, loading } = useFetch('/student/books');
                             <span v-if="b.course_title">{{ b.course_title }}</span>
                             <span v-if="b.level" class="ms-2">{{ t('common.level', { n: b.level }) }}</span>
                         </p>
+                        <a v-if="b.link_url" :href="b.link_url" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm mt-3"><Icon name="link" :size="16" /> {{ t('books.open') }}</a>
                     </div>
                 </article>
             </div>

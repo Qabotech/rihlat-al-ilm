@@ -22,16 +22,16 @@ async function load() {
 load();
 api.get('/teacher/lookups').then(({ data }) => (courses.value = data.courses));
 
-const fields = ['title_en', 'title_ar', 'author_en', 'author_ar', 'level', 'course_id', 'cover_url', 'is_available', 'is_required'];
+const fields = ['title_en', 'title_ar', 'author_en', 'author_ar', 'level', 'course_id', 'cover_url', 'link_url', 'is_available', 'is_required'];
 const pick = (b) => Object.fromEntries(fields.map((f) => [f, b[f]]));
 
 function openForm(b = null) {
     errors.value = {};
-    editing.value = b ? { id: b.id, ...pick(b) } : { title_en: '', title_ar: '', author_en: '', author_ar: '', level: 1, course_id: '', cover_url: '', is_available: true, is_required: false };
+    editing.value = b ? { id: b.id, ...pick(b) } : { title_en: '', title_ar: '', author_en: '', author_ar: '', level: 1, course_id: '', cover_url: '', link_url: '', is_available: true, is_required: false };
 }
 
 function clean(p) {
-    return { ...p, course_id: p.course_id || null, level: p.level || null, cover_url: p.cover_url || null };
+    return { ...p, course_id: p.course_id || null, level: p.level || null, cover_url: p.cover_url || null, link_url: p.link_url?.trim() || null };
 }
 
 async function save() {
@@ -73,7 +73,8 @@ async function remove(b) {
                 <thead><tr><th>{{ t('staff.cols.title') }}</th><th>{{ t('staff.cols.author') }}</th><th>{{ t('staff.cols.courseLevel') }}</th><th>{{ t('staff.cols.required') }}</th><th>{{ t('staff.cols.available') }}</th><th></th></tr></thead>
                 <tbody>
                     <tr v-for="b in books" :key="b.id">
-                        <td><div class="font-semibold" dir="ltr" lang="en">{{ b.title_en }}</div><div class="font-ar text-xs text-gray-500" dir="rtl" lang="ar">{{ b.title_ar }}</div></td>
+                        <td><div class="font-semibold" dir="ltr" lang="en">{{ b.title_en }}</div><div class="font-ar text-xs text-gray-500" dir="rtl" lang="ar">{{ b.title_ar }}</div>
+                            <a v-if="b.link_url" :href="b.link_url" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 underline"><Icon name="link" :size="14" /> {{ t('staff.books.openLink') }}</a></td>
                         <td class="text-gray-600">{{ b.author }}</td>
                         <td>{{ courses.find((c) => c.id === b.course_id)?.title || '—' }}<span v-if="b.level"> · {{ t('staff.common.levelShort', { n: b.level }) }}</span></td>
                         <td><button class="pill" :class="b.is_required ? 'bg-brick-100 text-brick-700' : 'bg-gray-100 text-gray-500'" @click="flip(b, 'is_required')">{{ b.is_required ? t('staff.cols.required') : t('staff.books.optional') }}</button></td>
@@ -99,6 +100,7 @@ async function remove(b) {
                 <div><label class="field-label">{{ t('staff.cols.level') }}</label><input v-model.number="editing.level" type="number" min="1" class="input" /></div>
             </div>
             <div><label class="field-label">{{ t('staff.books.coverUrl') }}</label><input v-model="editing.cover_url" class="input" dir="ltr" /><FieldError :errors="errors" field="cover_url" /></div>
+            <div><label class="field-label">{{ t('staff.books.linkUrl') }}</label><input v-model="editing.link_url" type="url" inputmode="url" class="input" dir="ltr" placeholder="https://" /><p class="mt-1 text-xs text-gray-500">{{ t('staff.books.linkHint') }}</p><FieldError :errors="errors" field="link_url" /></div>
             <label class="flex items-center gap-3 text-sm font-semibold"><input v-model="editing.is_required" type="checkbox" class="check mt-0" /> {{ t('staff.books.requiredForCourse') }}</label>
             <label class="flex items-center gap-3 text-sm font-semibold"><input v-model="editing.is_available" type="checkbox" class="check mt-0" /> {{ t('staff.cols.available') }}</label>
             <button class="btn-gold mt-2" :disabled="busy">{{ t('staff.books.save') }}</button>

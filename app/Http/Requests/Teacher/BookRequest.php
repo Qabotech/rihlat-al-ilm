@@ -21,6 +21,8 @@ class BookRequest extends FormRequest
             'level' => ['nullable', 'integer', 'min:1', 'max:100'],
             'course_id' => ['nullable', 'integer', 'exists:courses,id'],
             'cover_url' => ['nullable', 'url', 'max:500'],
+            // http(s) only: the link is opened by parents, so no javascript: or data: URLs.
+            'link_url' => ['nullable', 'url:http,https', 'max:500'],
             'is_available' => ['boolean'],
             'is_required' => ['boolean'],
         ];

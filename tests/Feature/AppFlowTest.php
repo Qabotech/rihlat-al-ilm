@@ -426,4 +426,22 @@ class AppFlowTest extends TestCase
             ->assertCreated();
         $this->assertMatchesRegularExpression('/^[A-HJ-NP-Z2-9]{6}$/', $res->json('teacher.code'));
     }
+
+    public function test_teacher_can_give_a_book_a_link_that_parents_see(): void
+    {
+        $this->as('teacher@rihlat-al-ilm.com');
+        $base = ['title_en' => 'Linked book', 'title_ar' => 'كتاب برابط', 'is_available' => true, 'is_required' => false];
+
+        $this->postJson('/api/teacher/books', $base + ['link_url' => 'javascript:alert(1)'])->assertStatus(422)->assertJsonValidationErrors('link_url');
+
+        $id = $this->postJson('/api/teacher/books', $base + ['link_url' => 'https://example.com/book.pdf'])
+            ->assertCreated()->assertJsonPath('book.link_url', 'https://example.com/book.pdf')->json('book.id');
+
+        $this->as('parent.ar@rihlat-al-ilm.com');
+        $library = collect($this->getJson('/api/student/books')->assertOk()->json('library'));
+        $this->assertSame('https://example.com/book.pdf', $library->firstWhere('id', $id)['link_url']);
+
+        $this->as('teacher@rihlat-al-ilm.com');
+        $this->putJson("/api/teacher/books/{$id}", $base + ['link_url' => null])->assertOk()->assertJsonPath('book.link_url', null);
+    }
 }

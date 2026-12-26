@@ -29,6 +29,7 @@ const paths = {
     doc: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
     trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
     edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+    link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
 };
 const directional = ['chevron', 'arrow'];
 </script>

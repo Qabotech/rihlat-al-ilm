@@ -100,6 +100,7 @@ return [
         'levels.*.title_en' => 'عنوان المستوى بالإنجليزية',
         'levels.*.title_ar' => 'عنوان المستوى بالعربية',
         'cover_url' => 'رابط الغلاف',
+        'link_url' => 'رابط الكتاب',
         'subscription_status' => 'حالة الاشتراك',
         'subscription_expires_at' => 'تاريخ انتهاء الاشتراك',
     ],

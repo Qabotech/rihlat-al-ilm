@@ -13,7 +13,7 @@ class Book extends Model
 
     protected $fillable = [
         'title_en', 'title_ar', 'author_en', 'author_ar', 'level',
-        'course_id', 'cover_url', 'is_available', 'is_required',
+        'course_id', 'cover_url', 'link_url', 'is_available', 'is_required',
     ];
 
     protected function casts(): array

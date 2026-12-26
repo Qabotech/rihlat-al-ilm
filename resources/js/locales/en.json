@@ -122,7 +122,8 @@
     "libraryTitle": "Available library",
     "by": "by {author}",
     "emptyRequired": "No required books at your current level.",
-    "emptyLibrary": "The library is empty for now."
+    "emptyLibrary": "The library is empty for now.",
+    "open": "Open book"
   },
   "certificates": {
     "title": "Certificates",
@@ -364,7 +365,10 @@
       "generalLibrary": "— general library —",
       "coverUrl": "Cover image URL",
       "requiredForCourse": "Required for this course",
-      "save": "Save book"
+      "save": "Save book",
+      "linkUrl": "Book link (optional)",
+      "linkHint": "An online copy, PDF or shop page. Parents see an \"Open book\" button.",
+      "openLink": "Open link"
     },
     "overview": {
       "title": "Academy overview",
