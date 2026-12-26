@@ -6,7 +6,7 @@ use App\Models\Book;
 use App\Models\Course;
 use Illuminate\Database\Seeder;
 
-/** Three courses with bilingual level tracks, plus a bilingual book list. */
+/** The academy catalogue: three courses with bilingual level tracks, plus a bilingual book list. Teachers add copies of these. */
 class CourseSeeder extends Seeder
 {
     public function run(): void

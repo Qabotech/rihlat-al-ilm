@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreTeacherRequest;
 use App\Http\Requests\Admin\UpdateTeacherRequest;
 use App\Http\Requests\Admin\UpdateTeacherSubscriptionRequest;
+use App\Models\Book;
+use App\Models\Course;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -80,6 +82,10 @@ class TeacherController extends Controller
 
         $unassigned = $teacher->taughtStudents()->count();
         DB::transaction(function () use ($teacher) {
+            // Their courses and books pass to the academy, hidden, so the admin
+            // can keep or delete them; students' records stay intact.
+            Course::where('teacher_id', $teacher->id)->update(['teacher_id' => null, 'is_available' => false]);
+            Book::where('teacher_id', $teacher->id)->update(['teacher_id' => null, 'is_available' => false]);
             $teacher->tokens()->delete();
             $teacher->teacherProfile()->delete();
             $teacher->delete();

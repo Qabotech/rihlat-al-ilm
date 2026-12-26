@@ -417,6 +417,27 @@
     "audit": {
       "intro": "Every acceptance of the Terms, Privacy Policy and guardian consent, with IP address and browser. Records are append-only and cannot be edited or deleted from the app.",
       "deletedUser": "(deleted user)"
+    },
+    "catalogue": {
+      "coursesTitle": "Recommended by the academy",
+      "coursesHint": "Courses from the academy catalogue. Add one to get your own copy, with its levels and books, that you can change freely.",
+      "booksTitle": "Recommended books",
+      "booksHint": "Books from the academy catalogue. Add one to your books; it joins your copy of its course if you have one.",
+      "addCourse": "Add to my courses",
+      "addBook": "Add to my books",
+      "levels": "{n} levels",
+      "books": "{n} books",
+      "suggestTitle": "From the academy catalogue",
+      "suggestHint": "Already in the catalogue? Add it with its levels and books instead of typing it.",
+      "use": "Use this",
+      "academy": "Academy catalogue",
+      "ownedBy": "Teacher: {name}",
+      "for": "for {course}",
+      "teacherCourses": "Your own courses. Only your students and their parents see them.",
+      "adminCourses": "Courses you add here form the academy catalogue and are recommended to every teacher. Teachers' own courses are listed after them.",
+      "teacherBooks": "Your own books. Only your students and their parents see them.",
+      "adminBooks": "Books you add here form the academy catalogue and are recommended to every teacher. Teachers' own books are listed after them.",
+      "owner": "Owner"
     }
   },
   "teacherCode": {

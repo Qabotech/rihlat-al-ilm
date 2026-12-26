@@ -197,7 +197,7 @@ function confirmDelete(msg) {
                     <div><label class="field-label">{{ t('staff.detail.parentPhone') }}</label><input v-model="edit.phone" class="input" /></div>
                 </div>
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <div><label class="field-label">{{ t('staff.cols.course') }}</label><select v-model="edit.course_id" class="input"><option value="">{{ t('staff.common.none') }}</option><option v-for="c in lookups.courses" :key="c.id" :value="c.id">{{ c.title }}</option></select></div>
+                    <div><label class="field-label">{{ t('staff.cols.course') }}</label><select v-model="edit.course_id" class="input"><option value="">{{ t('staff.common.none') }}</option><option v-for="c in lookups.courses" :key="c.id" :value="c.id">{{ c.label }}</option></select></div>
                     <div><label class="field-label">{{ t('staff.students.currentLevel') }}</label>
                         <select v-if="levelsFor(edit.course_id).length" v-model.number="edit.current_level" class="input">
                             <option v-for="l in levelsFor(edit.course_id)" :key="l.id" :value="l.level_number">{{ l.level_number }} — {{ l.title }}</option></select>
@@ -212,7 +212,7 @@ function confirmDelete(msg) {
 
         <Modal :open="modal === 'session'" :title="t('staff.detail.addSession')" @close="modal = null">
             <form class="grid gap-3" @submit.prevent="addSession">
-                <div><label class="field-label">{{ t('staff.cols.course') }}</label><select v-model="session.course_id" class="input"><option v-for="c in lookups.courses" :key="c.id" :value="c.id">{{ c.title }}</option></select><FieldError :errors="errors" field="course_id" /></div>
+                <div><label class="field-label">{{ t('staff.cols.course') }}</label><select v-model="session.course_id" class="input"><option v-for="c in lookups.courses" :key="c.id" :value="c.id">{{ c.label }}</option></select><FieldError :errors="errors" field="course_id" /></div>
                 <div><label class="field-label">{{ t('staff.detail.heldAt') }}</label><input v-model="session.held_at" type="datetime-local" class="input" /><FieldError :errors="errors" field="held_at" /></div>
                 <div><label class="field-label">{{ t('staff.cols.notes') }}</label><textarea v-model="session.notes" class="input" rows="3" /></div>
                 <button class="btn-gold mt-2" :disabled="busy">{{ t('staff.detail.addSession') }}</button>
@@ -247,7 +247,7 @@ function confirmDelete(msg) {
 
         <Modal :open="modal === 'certificate'" :title="t('staff.detail.issueCertificate')" @close="modal = null">
             <form class="grid gap-3" @submit.prevent="issueCertificate">
-                <div><label class="field-label">{{ t('staff.cols.course') }}</label><select v-model="cert.course_id" class="input"><option v-for="c in lookups.courses" :key="c.id" :value="c.id">{{ c.title }}</option></select><FieldError :errors="errors" field="course_id" /></div>
+                <div><label class="field-label">{{ t('staff.cols.course') }}</label><select v-model="cert.course_id" class="input"><option v-for="c in lookups.courses" :key="c.id" :value="c.id">{{ c.label }}</option></select><FieldError :errors="errors" field="course_id" /></div>
                 <div><label class="field-label">{{ t('staff.detail.levelCompleted') }}</label>
                     <select v-if="levelsFor(cert.course_id).length" v-model.number="cert.level" class="input">
                         <option v-for="l in levelsFor(cert.course_id)" :key="l.id" :value="l.level_number">{{ l.level_number }} — {{ l.title }}</option></select>

@@ -25,6 +25,9 @@ class BookResource extends JsonResource
             'link_url' => $this->link_url,
             'is_available' => $this->is_available,
             'is_required' => $this->is_required,
+            'teacher_id' => $this->teacher_id,
+            'teacher_name' => $this->whenLoaded('teacher', fn () => $this->teacher?->name),
+            'source_book_id' => $this->source_book_id,
         ];
     }
 }

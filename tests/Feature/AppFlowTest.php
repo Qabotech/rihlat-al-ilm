@@ -444,4 +444,86 @@ class AppFlowTest extends TestCase
         $this->as('teacher@rihlat-al-ilm.com');
         $this->putJson("/api/teacher/books/{$id}", $base + ['link_url' => null])->assertOk()->assertJsonPath('book.link_url', null);
     }
+
+    public function test_teachers_only_see_and_manage_their_own_courses_and_books(): void
+    {
+        $yusuf = User::where('email', 'teacher@rihlat-al-ilm.com')->first();
+        $maryam = User::where('email', 'expired.teacher@rihlat-al-ilm.com')->first();
+        $maryamCourse = \App\Models\Course::where('teacher_id', $maryam->id)->first();
+        $catalogueCourse = \App\Models\Course::catalogue()->first();
+        $catalogueBook = \App\Models\Book::catalogue()->first();
+
+        $this->as('teacher@rihlat-al-ilm.com');
+        $courses = collect($this->getJson('/api/teacher/courses')->assertOk()->json('courses'));
+        $this->assertCount(2, $courses);
+        $this->assertTrue($courses->every(fn ($c) => $c['teacher_id'] === $yusuf->id));
+        $this->assertTrue(collect($this->getJson('/api/teacher/books')->json('books'))->every(fn ($b) => $b['teacher_id'] === $yusuf->id));
+        $this->assertSame($courses->pluck('id')->sort()->values()->all(), collect($this->getJson('/api/teacher/lookups')->json('courses'))->pluck('id')->sort()->values()->all());
+
+        $course = ['title_en' => 'X', 'title_ar' => 'س', 'is_available' => true, 'levels' => [['title_en' => 'L1', 'title_ar' => 'م1']]];
+        $this->putJson("/api/teacher/courses/{$maryamCourse->id}", $course)->assertForbidden();
+        $this->putJson("/api/teacher/courses/{$catalogueCourse->id}", $course)->assertForbidden();
+        $this->deleteJson("/api/teacher/courses/{$catalogueCourse->id}")->assertForbidden();
+        $this->deleteJson("/api/teacher/books/{$catalogueBook->id}")->assertForbidden();
+
+        $mine = $this->postJson('/api/teacher/courses', $course)->assertCreated()->assertJsonPath('course.teacher_id', $yusuf->id)->json('course.id');
+        $book = ['title_en' => 'B', 'title_ar' => 'ك', 'is_available' => true, 'is_required' => false];
+        $this->postJson('/api/teacher/books', $book + ['course_id' => $catalogueCourse->id])->assertStatus(422)->assertJsonValidationErrors('course_id');
+        $this->postJson('/api/teacher/books', $book + ['course_id' => $mine])->assertCreated()->assertJsonPath('book.teacher_id', $yusuf->id);
+
+        // Lessons and certificates only use the teacher's own courses.
+        $ahmad = Student::where('child_name', 'أحمد')->first();
+        $this->postJson("/api/teacher/students/{$ahmad->id}/sessions", ['course_id' => $maryamCourse->id, 'held_at' => now()->toDateTimeString()])
+            ->assertStatus(422)->assertJsonValidationErrors('course_id');
+    }
+
+    public function test_academy_catalogue_is_recommended_and_teachers_add_their_own_copy(): void
+    {
+        $this->as('admin@rihlat-al-ilm.com');
+        $new = $this->postJson('/api/teacher/courses', ['title_en' => 'Hadith', 'title_ar' => 'الحديث', 'is_available' => true,
+            'levels' => [['title_en' => 'Forty Hadith', 'title_ar' => 'الأربعون'], ['title_en' => 'Riyad', 'title_ar' => 'رياض الصالحين']]])
+            ->assertCreated()->assertJsonPath('course.teacher_id', null)->json('course.id');
+        $this->postJson('/api/teacher/books', ['title_en' => 'Forty Hadith', 'title_ar' => 'الأربعون النووية', 'course_id' => $new, 'is_available' => true, 'is_required' => true])
+            ->assertCreated()->assertJsonPath('book.teacher_id', null);
+        $this->getJson('/api/teacher/catalogue')->assertForbidden();
+
+        $yusuf = $this->as('teacher@rihlat-al-ilm.com');
+        $rec = $this->getJson('/api/teacher/catalogue')->assertOk();
+        $this->assertEqualsCanonicalizing(['Islamic Studies', 'Hadith'], collect($rec->json('courses'))->pluck('title_en')->all());
+        $this->assertContains('Manners of the Muslim Child', collect($rec->json('books'))->pluck('title_en'));
+
+        $copy = $this->postJson("/api/teacher/catalogue/courses/{$new}")->assertCreated()
+            ->assertJsonPath('course.teacher_id', $yusuf->id)->assertJsonPath('course.source_course_id', $new)
+            ->assertJsonPath('course.books_count', 1)->assertJsonCount(2, 'course.levels')->json('course.id');
+        $this->postJson("/api/teacher/catalogue/courses/{$new}")->assertCreated()->assertJsonPath('course.id', $copy); // no duplicate
+
+        $rec = $this->getJson('/api/teacher/catalogue');
+        $this->assertNotContains('Hadith', collect($rec->json('courses'))->pluck('title_en'));
+        $this->assertNotContains('Forty Hadith', collect($rec->json('books'))->pluck('title_en'));
+
+        // Their copy is theirs to change; the catalogue stays as it was.
+        $this->putJson("/api/teacher/courses/{$copy}", ['title_en' => 'Hadith (Yusuf)', 'title_ar' => 'الحديث', 'is_available' => true, 'levels' => [['title_en' => 'A', 'title_ar' => 'أ']]])->assertOk();
+        $this->assertSame('Hadith', \App\Models\Course::find($new)->title_en);
+
+        $manners = \App\Models\Book::catalogue()->where('title_en', 'Manners of the Muslim Child')->first();
+        $this->postJson("/api/teacher/catalogue/books/{$manners->id}")->assertCreated()->assertJsonPath('book.teacher_id', $yusuf->id)->assertJsonPath('book.course_id', null);
+        $mine = \App\Models\Course::where('teacher_id', $yusuf->id)->first();
+        $this->postJson("/api/teacher/catalogue/courses/{$mine->id}")->assertNotFound(); // only catalogue items
+
+        // Parents see their teacher's courses and books.
+        $this->as('parent.ar@rihlat-al-ilm.com');
+        $this->assertContains('Hadith (Yusuf)', collect($this->getJson('/api/student/courses')->json('courses'))->pluck('title_en'));
+        $this->assertNotContains('Islamic Studies', collect($this->getJson('/api/student/courses')->json('courses'))->pluck('title_en'));
+        $books = $this->getJson('/api/student/books')->json();
+        $this->assertTrue(collect($books['required'])->merge($books['library'])->every(fn ($b) => $b['teacher_id'] === $yusuf->id));
+    }
+
+    public function test_deleting_a_teacher_hands_their_courses_to_the_academy_hidden(): void
+    {
+        $maryam = User::where('email', 'expired.teacher@rihlat-al-ilm.com')->first();
+        $ids = \App\Models\Course::where('teacher_id', $maryam->id)->pluck('id');
+        $this->as('admin@rihlat-al-ilm.com');
+        $this->deleteJson("/api/admin/teachers/{$maryam->id}")->assertOk();
+        $this->assertTrue(\App\Models\Course::whereIn('id', $ids)->get()->every(fn ($c) => $c->teacher_id === null && ! $c->is_available));
+    }
 }

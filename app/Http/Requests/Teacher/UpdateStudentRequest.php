@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Teacher;
 
+use App\Rules\CourseForTeacher;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,7 +18,7 @@ class UpdateStudentRequest extends FormRequest
         return [
             'child_name' => ['sometimes', 'required', 'string', 'max:120'],
             'child_dob' => ['sometimes', 'nullable', 'date', 'before:today'],
-            'course_id' => ['sometimes', 'nullable', 'integer', 'exists:courses,id'],
+            'course_id' => ['sometimes', 'nullable', 'integer', 'exists:courses,id', new CourseForTeacher($this->user())],
             'current_level' => ['sometimes', 'required', 'integer', 'min:1', 'max:100'],
             'phone' => ['sometimes', 'nullable', 'string', 'max:32'],
             'teacher_id' => [

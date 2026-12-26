@@ -1,7 +1,10 @@
 <script setup>
 // Course CRUD: a form that takes BOTH English and Arabic values,
 // with an ordered level track and an availability toggle.
-import { ref } from 'vue';
+// Teachers manage their own courses and are offered the academy catalogue;
+// the admin's courses form that catalogue.
+import { computed, ref } from 'vue';
+import { useAuthStore } from '../../stores/auth';
 import api from '../../lib/api';
 import Icon from '../../components/Icon.vue';
 import Modal from '../../components/Modal.vue';
@@ -11,15 +14,42 @@ import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
+const auth = useAuthStore();
 const courses = ref(null);
+const recommended = ref([]);
 const editing = ref(null);
 const errors = ref({});
 const busy = ref(false);
+const adding = ref(null);
+const notice = ref('');
 
 async function load() {
     courses.value = (await api.get('/teacher/courses')).data.courses;
+    if (!auth.isAdmin) recommended.value = (await api.get('/teacher/catalogue')).data.courses;
 }
 load();
+
+// Add a catalogue course (a copy with its levels and books) to the teacher's own.
+async function addFromCatalogue(c) {
+    adding.value = c.id;
+    try {
+        const { data } = await api.post(`/teacher/catalogue/courses/${c.id}`);
+        notice.value = data.message;
+        editing.value = null;
+        await load();
+    } finally {
+        adding.value = null;
+    }
+}
+
+// While a teacher types a new course title, offer matching catalogue courses.
+const suggestions = computed(() => {
+    const e = editing.value;
+    if (!e || e.id || auth.isAdmin) return [];
+    const words = [e.title_en, e.title_ar].map((s) => (s || '').trim().toLowerCase()).filter((s) => s.length >= 2);
+    if (!words.length) return [];
+    return recommended.value.filter((c) => words.some((w) => c.title_en.toLowerCase().includes(w) || c.title_ar.includes(w))).slice(0, 3);
+});
 
 function openForm(c = null) {
     errors.value = {};
@@ -71,6 +101,26 @@ const move = (i, d) => {
         <h1 class="section-title mb-0">{{ t('staff.nav.courses') }}</h1>
         <button class="btn-gold" @click="openForm()"><Icon name="plus" :size="18" /> {{ t('staff.courses.new') }}</button>
     </div>
+    <p class="-mt-3 mb-5 text-sm text-gray-600">{{ auth.isAdmin ? t('staff.catalogue.adminCourses') : t('staff.catalogue.teacherCourses') }}</p>
+    <p v-if="notice" class="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-brand-50 p-3 text-sm text-brand-700" role="status">
+        {{ notice }} <button class="btn-ghost btn-sm" :aria-label="t('common.close')" @click="notice = ''"><Icon name="x" :size="16" /></button>
+    </p>
+
+    <section v-if="recommended.length" class="mb-6 rounded-card border-2 border-dashed border-gold-300 bg-gold-50/60 p-4 sm:p-5">
+        <h2 class="text-lg font-bold text-brand-700">{{ t('staff.catalogue.coursesTitle') }}</h2>
+        <p class="mb-3 text-sm text-gray-600">{{ t('staff.catalogue.coursesHint') }}</p>
+        <div class="grid gap-3 md:grid-cols-2">
+            <article v-for="c in recommended" :key="c.id" class="flex items-start justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
+                <div class="min-w-0">
+                    <h3 class="font-bold text-brand-700">{{ c.title }}</h3>
+                    <p class="text-xs text-gray-500">{{ t('staff.catalogue.levels', { n: c.levels.length }) }} · {{ t('staff.catalogue.books', { n: c.books_count }) }}</p>
+                    <p v-if="c.description" class="mt-1 line-clamp-2 text-sm text-gray-600">{{ c.description }}</p>
+                </div>
+                <button class="btn-gold btn-sm shrink-0" :disabled="adding === c.id" @click="addFromCatalogue(c)"><Icon name="plus" :size="16" /> {{ t('staff.catalogue.addCourse') }}</button>
+            </article>
+        </div>
+    </section>
+
     <Spinner v-if="!courses" />
     <div v-else class="grid gap-5 md:grid-cols-2">
         <article v-for="c in courses" :key="c.id" class="card">
@@ -81,6 +131,7 @@ const move = (i, d) => {
                 </div>
                 <span :class="c.is_available ? 'pill-active' : 'pill-expired'">{{ c.is_available ? t('staff.courses.available') : t('staff.courses.hidden') }}</span>
             </div>
+            <p v-if="auth.isAdmin" class="mt-1"><span class="pill" :class="c.teacher_id ? 'bg-gray-100 text-gray-600' : 'bg-gold-100 text-gold-700'">{{ c.teacher_id ? t('staff.catalogue.ownedBy', { name: c.teacher_name }) : t('staff.catalogue.academy') }}</span></p>
             <p class="mt-2 text-sm text-gray-600">{{ c.description }}</p>
             <ol class="mt-3 space-y-1 text-sm">
                 <li v-for="l in c.levels" :key="l.id" class="flex justify-between gap-2">
@@ -102,6 +153,14 @@ const move = (i, d) => {
             <div class="grid gap-3 sm:grid-cols-2">
                 <div><label class="field-label">{{ t('staff.courses.titleEn') }}</label><input v-model="editing.title_en" class="input" dir="ltr" lang="en" /><FieldError :errors="errors" field="title_en" /></div>
                 <div><label class="field-label">{{ t('staff.courses.titleAr') }}</label><input v-model="editing.title_ar" class="input font-ar" dir="rtl" lang="ar" /><FieldError :errors="errors" field="title_ar" /></div>
+            </div>
+            <div v-if="suggestions.length" class="rounded-2xl border border-gold-300 bg-gold-50 p-3" role="status">
+                <p class="text-sm font-bold text-brand-700">{{ t('staff.catalogue.suggestTitle') }}</p>
+                <p class="mb-2 text-xs text-gray-600">{{ t('staff.catalogue.suggestHint') }}</p>
+                <div v-for="c in suggestions" :key="c.id" class="flex items-center justify-between gap-2 border-t border-gold-100 py-2 first:border-t-0">
+                    <span class="min-w-0 text-sm"><b>{{ c.title }}</b> <span class="text-xs text-gray-500">· {{ t('staff.catalogue.levels', { n: c.levels.length }) }} · {{ t('staff.catalogue.books', { n: c.books_count }) }}</span></span>
+                    <button type="button" class="btn-gold btn-sm shrink-0" :disabled="adding === c.id" @click="addFromCatalogue(c)">{{ t('staff.catalogue.use') }}</button>
+                </div>
             </div>
             <div><label class="field-label">{{ t('staff.courses.descEn') }}</label><textarea v-model="editing.description_en" rows="2" class="input" dir="ltr" lang="en" /></div>
             <div><label class="field-label">{{ t('staff.courses.descAr') }}</label><textarea v-model="editing.description_ar" rows="2" class="input font-ar" dir="rtl" lang="ar" /></div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Teacher;
 
+use App\Rules\CourseForTeacher;
 use App\Models\Student;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -18,7 +19,7 @@ class IssueCertificateRequest extends FormRequest
     {
         return [
             'student_id' => ['required', 'integer', 'exists:students,id'],
-            'course_id' => ['required', 'integer', 'exists:courses,id'],
+            'course_id' => ['required', 'integer', 'exists:courses,id', new CourseForTeacher($this->user())],
             'level' => ['required', 'integer', 'min:1', 'max:100'],
             // Defaults to the student's locale when omitted.
             'locale' => ['nullable', 'in:ar,en'],

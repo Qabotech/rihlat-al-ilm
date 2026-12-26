@@ -18,4 +18,7 @@ return [
     'teacher_code_invalid' => 'لم يُعثر على رمز المعلم هذا. تحقّق منه مع معلم طفلك.',
     'teacher_already_linked' => 'طفلك مرتبط بمعلم بالفعل. تواصل مع الأكاديمية لتغييره.',
     'teacher_linked' => 'تم الربط مع :name. وصله إشعار وسيفعّل اشتراكك.',
+    'course_not_yours' => 'اختر دورة من دوراتك.',
+    'catalogue_course_added' => 'أُضيفت «:title» إلى دوراتك، ويمكنك الآن تعديلها.',
+    'catalogue_book_added' => 'أُضيف «:title» إلى كتبك.',
 ];

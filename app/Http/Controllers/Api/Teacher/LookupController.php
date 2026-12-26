@@ -15,10 +15,16 @@ class LookupController extends Controller
     {
         return response()->json([
             // Titles resolved for the viewer's language (Arabic or English).
-            'courses' => Course::with('levels')->orderBy('id')->get()
+            'courses' => Course::visibleTo($request->user())->with(['levels', 'teacher:id,name'])->orderByRaw('teacher_id is not null')->orderBy('id')->get()
                 ->map(fn ($c) => [
                     'id' => $c->id,
                     'title' => $c->translated('title'),
+                    // Owner, so the admin can tell teachers' copies of a course apart.
+                    'teacher_id' => $c->teacher_id,
+                    'owner' => $c->teacher?->name,
+                    'label' => $request->user()->isAdmin() && $c->teacher
+                        ? $c->translated('title').' — '.$c->teacher->name
+                        : $c->translated('title'),
                     'level_max' => $c->level_max,
                     'levels' => $c->levels->map(fn ($l) => ['id' => $l->id, 'level_number' => $l->level_number, 'title' => $l->translated('title')]),
                 ]),

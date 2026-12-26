@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Teacher;
 
+use App\Rules\CourseForTeacher;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -24,7 +25,7 @@ class StoreStudentRequest extends FormRequest
             'locale' => ['required', 'in:ar,en'],
             'child_name' => ['required', 'string', 'max:120'],
             'child_dob' => ['nullable', 'date', 'before:today'],
-            'course_id' => ['nullable', 'integer', 'exists:courses,id'],
+            'course_id' => ['nullable', 'integer', 'exists:courses,id', new CourseForTeacher($this->user())],
             'current_level' => ['nullable', 'integer', 'min:1', 'max:100'],
             // Only the super-admin may assign a student to another teacher.
             'teacher_id' => [

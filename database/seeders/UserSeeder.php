@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Course;
 use App\Models\LegalAcceptance;
 use App\Models\User;
+use App\Services\CatalogueService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -23,8 +24,8 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $quran = Course::orderBy('id')->first();
-        $arabic = Course::orderBy('id')->skip(1)->first();
+        // The academy catalogue from CourseSeeder (no teacher).
+        $catalogue = Course::catalogue()->orderBy('id')->get();
 
         $admin = User::factory()->admin()->create(['name' => 'Academy Admin', 'email' => 'admin@rihlat-al-ilm.com', 'locale' => 'en']);
 
@@ -33,6 +34,14 @@ class UserSeeder extends Seeder
 
         $expired = User::factory()->teacher()->create(['name' => 'Ustadha Maryam', 'email' => 'expired.teacher@rihlat-al-ilm.com', 'locale' => 'en']);
         $expired->teacherProfile()->create(['code' => 'MARYM3', 'subscription_status' => 'expired', 'subscription_expires_at' => now()->subMonth()]);
+
+        // Each teacher has their own courses, added from the catalogue (with
+        // its books). Yusuf leaves Islamic Studies and the general-library book
+        // unadded, so the academy still recommends them to him.
+        $courses = app(CatalogueService::class);
+        $quran = $courses->addCourse($catalogue[0], $teacher);
+        $arabic = $courses->addCourse($catalogue[1], $teacher);
+        $maryamQuran = $courses->addCourse($catalogue[0], $expired);
 
         $current = ['terms' => '2025-06-01', 'privacy' => '2025-06-01', 'guardian_consent' => '2025-06-01'];
 
@@ -65,7 +74,7 @@ class UserSeeder extends Seeder
 
         // A student of the expired teacher, to prove teacher isolation.
         $p5 = User::factory()->create(['name' => 'Omar Ali', 'email' => 'parent.other@rihlat-al-ilm.com', 'locale' => 'en']);
-        $s5 = $p5->student()->create(['teacher_id' => $expired->id, 'course_id' => $quran->id, 'child_name' => 'Layla', 'child_dob' => '2016-11-11', 'current_level' => 1]);
+        $s5 = $p5->student()->create(['teacher_id' => $expired->id, 'course_id' => $maryamQuran->id, 'child_name' => 'Layla', 'child_dob' => '2016-11-11', 'current_level' => 1]);
         $s5->subscriptions()->create(['status' => 'expired', 'start_at' => now()->subMonths(6), 'end_at' => now()->subMonths(3), 'amount' => 300]);
         $this->accept($p5, $current, now()->subMonths(6));
 

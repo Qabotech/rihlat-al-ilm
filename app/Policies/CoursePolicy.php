@@ -5,11 +5,18 @@ namespace App\Policies;
 use App\Models\Course;
 use App\Models\User;
 
-/** The course & book catalogue is shared; any staff member may manage it. */
+/**
+ * Teachers manage their own courses; the admin manages every course,
+ * including the academy catalogue (courses with no teacher).
+ */
 class CoursePolicy
 {
     public function manage(User $user, ?Course $course = null): bool
     {
-        return $user->isStaff();
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return $user->isTeacher() && ($course === null || $course->teacher_id === $user->id);
     }
 }

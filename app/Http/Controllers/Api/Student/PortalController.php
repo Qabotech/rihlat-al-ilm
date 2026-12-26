@@ -62,7 +62,7 @@ class PortalController extends Controller
     public function courses(Request $request): JsonResponse
     {
         $student = $this->student($request);
-        $courses = Course::available()->with('levels')->orderBy('id')->get();
+        $courses = $this->ownedByTeacher(Course::available(), $student)->with('levels')->orderBy('id')->get();
 
         return response()->json([
             'enrolled_course_id' => $student->course_id,
@@ -73,7 +73,7 @@ class PortalController extends Controller
     public function books(Request $request): JsonResponse
     {
         $student = $this->student($request);
-        $available = Book::where('is_available', true)->with('course')->orderBy('level')->get();
+        $available = $this->ownedByTeacher(Book::where('is_available', true), $student)->with('course')->orderBy('level')->get();
 
         $required = $available->filter(fn (Book $b) => $b->is_required
             && $student->course_id && $b->course_id === $student->course_id
@@ -118,5 +118,11 @@ class PortalController extends Controller
             'total_paid' => $student->totalPaid(),
             'currency' => config('academy.currency'),
         ]);
+    }
+
+    /** A child sees their teacher's courses and books; with no teacher yet, the academy catalogue. */
+    private function ownedByTeacher($query, Student $student)
+    {
+        return $student->teacher_id ? $query->where('teacher_id', $student->teacher_id) : $query->whereNull('teacher_id');
     }
 }

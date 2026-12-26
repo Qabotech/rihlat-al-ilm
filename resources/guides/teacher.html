@@ -229,6 +229,7 @@ footer .g{color:var(--gold)}
       <div><h3><span class="ar">ارفع المستوى عند استحقاقه</span><span class="en">Raise the level when it's earned</span></h3><p><span class="ar">عدّل بيانات الطالب واختر المستوى التالي. يتقدّم مسار المستويات عند ولي الأمر وتظهر له الكتب المطلوبة الجديدة.</span><span class="en">Edit the student and pick the next level. The parent's level track moves forward and the newly required books appear for them.</span></p></div>
       <div><h3><span class="ar">دع الشهادة تتبع لغة ولي الأمر</span><span class="en">Let the certificate follow the parent</span></h3><p><span class="ar">تصدر الشهادات افتراضيًا بلغة ولي الأمر. اختر العربية أو الإنجليزية فقط إذا طلبت العائلة ذلك؛ وفي الحالتين يحمل ملف PDF سطر شروط الأكاديمية.</span><span class="en">Certificates default to the parent's language. Choose Arabic or English only if the family asks; the PDF carries the academy's Terms line either way.</span></p></div>
       <div><h3><span class="ar">املأ اللغتين</span><span class="en">Fill in both languages</span></h3><p><span class="ar">عند إضافة دورة أو مستوى أو كتاب، أدخل العنوان بالعربية والإنجليزية. يرى كل ولي أمر العنوان المطابق للغته.</span><span class="en">When you add a course, level or book, enter the English and Arabic titles. Parents see the one matching their language.</span></p></div>
+      <div><h3><span class="ar">ابدأ من مقترحات الأكاديمية</span><span class="en">Start from the academy's suggestions</span></h3><p><span class="ar">لكل معلم دوراته وكتبه الخاصة. في صفحتي الدورات والكتب تقترح عليك الأكاديمية ما في كتالوجها: اضغط «أضف إلى دوراتي» لتحصل على نسختك بمستوياتها وكتبها، ثم عدّلها كما تشاء.</span><span class="en">Each teacher has their own courses and books. On the Courses and Books pages the academy suggests what is in its catalogue: press "Add to my courses" to get your own copy with its levels and books, then change it as you like.</span></p></div>
       <div><h3><span class="ar">استخدم كلمات مرور مؤقتة</span><span class="en">Use temporary passwords</span></h3><p><span class="ar">عند إضافة عائلة، أعطِ ولي الأمر كلمة مرور مؤقتة شخصيًا أو بالهاتف، واطلب منه إبقاءها سرية.</span><span class="en">When you add a family, give the parent a temporary password in person or by phone, and ask them to keep it private.</span></p></div>
     </div>
   </div>
@@ -287,7 +288,7 @@ footer .g{color:var(--gold)}
   const OWN = ['طلابه فقط', 'Own students', ''], ALL = ['كل الطلاب', 'All students', ''];
   const roles = [
     ['إضافة العائلات والحصص والمدفوعات والمستويات والشهادات', 'Add families, sessions, payments, levels, certificates', OWN, ALL],
-    ['إدارة الدورات والمستويات والكتب', 'Manage courses, levels and books', Y, Y],
+    ['إدارة الدورات والمستويات والكتب', 'Manage courses, levels and books', ['دوراته وكتبه فقط', 'Own courses and books', ''], ['كتالوج الأكاديمية وكل الدورات', 'Academy catalogue and all courses', '']],
     ['عرض الإحصاءات', 'See stats', OWN, ['الأكاديمية كاملة أو لكل معلم', 'Whole academy, or per teacher', '']],
     ['نقل طالب إلى معلم آخر', 'Move a student to another teacher', N, Y],
     ['إنشاء حسابات المعلمين وتعديلها وحذفها، وتفعيل اشتراكاتهم أو إيقافها', 'Create, edit and delete teacher accounts, and switch their subscriptions', N, Y],

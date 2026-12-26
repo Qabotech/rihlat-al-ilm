@@ -7,29 +7,37 @@ use App\Http\Requests\Teacher\CourseRequest;
 use App\Http\Resources\CourseResource;
 use App\Models\Course;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/** Course catalogue CRUD with EN + AR fields and an ordered level track. */
+/** Course CRUD with EN + AR fields and an ordered level track. Teachers own their courses. */
 class CourseController extends Controller
 {
-    public function index(): JsonResponse
+    /** A teacher's own courses; the admin sees all, catalogue first. */
+    public function index(Request $request): JsonResponse
     {
         $this->authorize('manage', Course::class);
 
-        return response()->json([
-            'courses' => CourseResource::collection(Course::with('levels')->withCount('books')->orderBy('id')->get()),
-        ]);
+        $courses = Course::visibleTo($request->user())->with(['levels', 'teacher:id,name'])->withCount('books')
+            ->orderByRaw('teacher_id is not null')->orderBy('id')->get();
+
+        return response()->json(['courses' => CourseResource::collection($courses)]);
     }
 
+    /** A teacher's new course is theirs; the admin's goes into the academy catalogue. */
     public function store(CourseRequest $request): JsonResponse
     {
-        $course = DB::transaction(fn () => $this->save(new Course, $request->validated()));
+        $this->authorize('manage', Course::class);
+        $course = new Course;
+        $course->teacher_id = $request->user()->isTeacher() ? $request->user()->id : null;
+        $course = DB::transaction(fn () => $this->save($course, $request->validated()));
 
         return response()->json(['course' => new CourseResource($course)], 201);
     }
 
     public function update(CourseRequest $request, Course $course): JsonResponse
     {
+        $this->authorize('manage', $course);
         $course = DB::transaction(fn () => $this->save($course, $request->validated()));
 
         return response()->json(['course' => new CourseResource($course)]);
@@ -62,6 +70,6 @@ class CourseController extends Controller
         }
         $course->levels()->where('level_number', '>', count($levels))->delete();
 
-        return $course->load('levels')->loadCount('books');
+        return $course->load(['levels', 'teacher:id,name'])->loadCount('books');
     }
 }

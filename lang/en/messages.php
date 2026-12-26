@@ -19,4 +19,7 @@ return [
     'teacher_code_invalid' => 'This teacher code was not found. Check it with your child\'s teacher.',
     'teacher_already_linked' => 'Your child is already linked to a teacher. Contact the academy to change it.',
     'teacher_linked' => 'Linked to :name. They have been notified and will activate your plan.',
+    'course_not_yours' => 'Choose one of your own courses.',
+    'catalogue_course_added' => '":title" was added to your courses. You can now edit it.',
+    'catalogue_book_added' => '":title" was added to your books.',
 ];

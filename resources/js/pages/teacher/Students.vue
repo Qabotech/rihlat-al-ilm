@@ -131,7 +131,7 @@ const totalPaid = computed(() => students.value.reduce((s, x) => s + (x.paid_tot
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
                 <div><label class="field-label">{{ t('staff.cols.course') }}</label>
-                    <select v-model="form.course_id" class="input"><option value="">{{ t('staff.common.none') }}</option><option v-for="c in lookups.courses" :key="c.id" :value="c.id">{{ c.title }}</option></select></div>
+                    <select v-model="form.course_id" class="input"><option value="">{{ t('staff.common.none') }}</option><option v-for="c in lookups.courses" :key="c.id" :value="c.id">{{ c.label }}</option></select></div>
                 <div><label class="field-label">{{ t('staff.students.currentLevel') }}</label><input v-model.number="form.current_level" type="number" min="1" class="input" /></div>
             </div>
             <div v-if="auth.isAdmin"><label class="field-label">{{ t('staff.cols.teacher') }}</label>

@@ -34,6 +34,9 @@ class CourseResource extends JsonResource
                 'title_ar' => $l->title_ar,
             ])),
             'books_count' => $this->whenCounted('books'),
+            'teacher_id' => $this->teacher_id,
+            'teacher_name' => $this->whenLoaded('teacher', fn () => $this->teacher?->name),
+            'source_course_id' => $this->source_course_id,
         ];
     }
 }

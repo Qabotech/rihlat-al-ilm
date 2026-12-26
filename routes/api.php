@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Student\PortalController;
 use App\Http\Controllers\Api\TeacherCodeController;
 use App\Http\Controllers\Api\Teacher\NotificationController;
 use App\Http\Controllers\Api\Teacher\BookController;
+use App\Http\Controllers\Api\Teacher\CatalogueController;
 use App\Http\Controllers\Api\Teacher\CertificateController;
 use App\Http\Controllers\Api\Teacher\CourseController;
 use App\Http\Controllers\Api\Teacher\LookupController;
@@ -92,6 +93,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
                 Route::apiResource('courses', CourseController::class)->except('show');
                 Route::apiResource('books', BookController::class)->except('show');
+                // The academy catalogue, recommended to teachers: add a copy to your own.
+                Route::middleware('role:teacher')->group(function () {
+                    Route::get('catalogue', [CatalogueController::class, 'index']);
+                    Route::post('catalogue/courses/{course}', [CatalogueController::class, 'addCourse']);
+                    Route::post('catalogue/books/{book}', [CatalogueController::class, 'addBook']);
+                });
             });
 
         // Super-admin only: full control of the academy.
